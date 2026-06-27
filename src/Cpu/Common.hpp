@@ -1,4 +1,6 @@
 #pragma once
+#include <cstdint>
+#include <format>
 
 enum class Register
 {
@@ -14,7 +16,7 @@ enum class InstructionType
 	ADC, ADD, CP, DEC, INC, SBC, SUB,
 	AND, CPL, OR, XOR,
 	BIT, RES, SET,
-	RL, RRA, RLA, RLC, RLCA, RR, RA, RRC, RRCA, SLA, SRA, SRL, SWAP,
+	RL, RRA, RLA, RLC, RLCA, RR, RRC, RRCA, SLA, SRA, SRL, SWAP,
 	CALL, JP, JR, RET, RETI, RST,
 	CCF, SCF,
 	POP, PUSH,
@@ -28,73 +30,19 @@ enum class Operand
 	AF, BC, DE, HL, SP, PC,
 	Imm8, Imm16,
 	B3, TGT3,
-	NZ, Z, NC, C,
+	NZ, Z, NC,
 	HLPlus, HLMinus,
 };
 
-Operand byteToR8(const uint8_t byte)
-{
-	switch (byte)
-	{
-	case 0: return Operand::B;
-	case 1: return Operand::C;
-	case 2: return Operand::D;
-	case 3: return Operand::E;
-	case 4: return Operand::H;
-	case 5: return Operand::L;
-	case 6: return Operand::HL;
-	case 7: return Operand::A;
-	default: return Operand::None;
-	}
-}
+Operand byteToR8(const uint8_t byte);
 
-Operand byteToR16(const uint8_t byte)
-{
-	switch (byte)
-	{
-	case 0: return Operand::BC;
-	case 1: return Operand::DE;
-	case 2: return Operand::HL;
-	case 3: return Operand::SP;
-	default: return Operand::None;
-	}
-}
+Operand byteToR16(const uint8_t byte);
 
-Operand byteToR16Stk(const uint8_t byte)
-{
-	switch (byte)
-	{
-	case 0: return Operand::BC;
-	case 1: return Operand::DE;
-	case 2: return Operand::HL;
-	case 3: return Operand::AF;
-	default: return Operand::None;
-	}
-}
+Operand byteToR16Stk(const uint8_t byte);
 
-Operand byteToR16Mem(const uint8_t byte)
-{
-	switch (byte)
-	{
-	case 0: return Operand::BC;
-	case 1: return Operand::DE;
-	case 2: return Operand::HLPlus;
-	case 3: return Operand::HLMinus;
-	default: return Operand::None;
-	}
-}
+Operand byteToR16Mem(const uint8_t byte);
 
-Operand byteToCond(const uint8_t byte)
-{
-	switch (byte)
-	{
-	case 0: return Operand::NZ;
-	case 1: return Operand::Z;
-	case 2: return Operand::NC;
-	case 3: return Operand::C;
-	default: return Operand::None;
-	}
-}
+Operand byteToCond(const uint8_t byte);
 
 struct Instruction
 {
@@ -104,4 +52,136 @@ struct Instruction
 	Operand dst{};
 	size_t cycles{};
 	size_t bytes{};
+};
+
+template <>
+struct std::formatter<Register> : std::formatter<std::string_view> {
+    auto format(Register r, std::format_context& ctx) const {
+        std::string_view name;
+        switch (r) {
+        case Register::None: name = "None"; break;
+        case Register::A:    name = "A"; break;
+        case Register::B:    name = "B"; break;
+        case Register::C:    name = "C"; break;
+        case Register::D:    name = "D"; break;
+        case Register::E:    name = "E"; break;
+        case Register::F:    name = "F"; break;
+        case Register::H:    name = "H"; break;
+        case Register::L:    name = "L"; break;
+        case Register::AF:   name = "AF"; break;
+        case Register::BC:   name = "BC"; break;
+        case Register::DE:   name = "DE"; break;
+        case Register::HL:   name = "HL"; break;
+        case Register::SP:   name = "SP"; break;
+        case Register::PC:   name = "PC"; break;
+        default:             name = "Unknown"; break;
+        }
+        return std::formatter<std::string_view>::format(name, ctx);
+    }
+};
+
+template <>
+struct std::formatter<InstructionType> : std::formatter<std::string_view> {
+    auto format(InstructionType t, std::format_context& ctx) const {
+        std::string_view name;
+        switch (t) {
+        case InstructionType::None: name = "None"; break;
+        case InstructionType::LD:   name = "LD"; break;
+        case InstructionType::LDH:  name = "LDH"; break;
+        case InstructionType::ADC:  name = "ADC"; break;
+        case InstructionType::ADD:  name = "ADD"; break;
+        case InstructionType::CP:   name = "CP"; break;
+        case InstructionType::DEC:  name = "DEC"; break;
+        case InstructionType::INC:  name = "INC"; break;
+        case InstructionType::SBC:  name = "SBC"; break;
+        case InstructionType::SUB:  name = "SUB"; break;
+        case InstructionType::AND:  name = "AND"; break;
+        case InstructionType::CPL:  name = "CPL"; break;
+        case InstructionType::OR:   name = "OR"; break;
+        case InstructionType::XOR:  name = "XOR"; break;
+        case InstructionType::BIT:  name = "BIT"; break;
+        case InstructionType::RES:  name = "RES"; break;
+        case InstructionType::SET:  name = "SET"; break;
+        case InstructionType::RL:   name = "RL"; break;
+        case InstructionType::RRA:  name = "RRA"; break;
+        case InstructionType::RLA:  name = "RLA"; break;
+        case InstructionType::RLC:  name = "RLC"; break;
+        case InstructionType::RLCA: name = "RLCA"; break;
+        case InstructionType::RR:   name = "RR"; break;
+        case InstructionType::RRC:  name = "RRC"; break;
+        case InstructionType::RRCA: name = "RRCA"; break;
+        case InstructionType::SLA:  name = "SLA"; break;
+        case InstructionType::SRA:  name = "SRA"; break;
+        case InstructionType::SRL:  name = "SRL"; break;
+        case InstructionType::SWAP: name = "SWAP"; break;
+        case InstructionType::CALL: name = "CALL"; break;
+        case InstructionType::JP:   name = "JP"; break;
+        case InstructionType::JR:   name = "JR"; break;
+        case InstructionType::RET:  name = "RET"; break;
+        case InstructionType::RETI: name = "RETI"; break;
+        case InstructionType::RST:  name = "RST"; break;
+        case InstructionType::CCF:  name = "CCF"; break;
+        case InstructionType::SCF:  name = "SCF"; break;
+        case InstructionType::POP:  name = "POP"; break;
+        case InstructionType::PUSH: name = "PUSH"; break;
+        case InstructionType::DI:   name = "DI"; break;
+        case InstructionType::EI:   name = "EI"; break;
+        case InstructionType::HALT: name = "HALT"; break;
+        case InstructionType::DAA:  name = "DAA"; break;
+        case InstructionType::NOP:  name = "NOP"; break;
+        case InstructionType::STOP: name = "STOP"; break;
+        default:                    name = "Unknown"; break;
+        }
+        return std::formatter<std::string_view>::format(name, ctx);
+    }
+};
+
+template <>
+struct std::formatter<Operand> : std::formatter<std::string_view> {
+    auto format(Operand o, std::format_context& ctx) const {
+        std::string_view name;
+        switch (o) {
+        case Operand::None:    name = "None"; break;
+        case Operand::A:       name = "A"; break;
+        case Operand::B:       name = "B"; break;
+        case Operand::C:       name = "C"; break;
+        case Operand::D:       name = "D"; break;
+        case Operand::E:       name = "E"; break;
+        case Operand::F:       name = "F"; break;
+        case Operand::H:       name = "H"; break;
+        case Operand::L:       name = "L"; break;
+        case Operand::AF:      name = "AF"; break;
+        case Operand::BC:      name = "BC"; break;
+        case Operand::DE:      name = "DE"; break;
+        case Operand::HL:      name = "HL"; break;
+        case Operand::SP:      name = "SP"; break;
+        case Operand::PC:      name = "PC"; break;
+        case Operand::Imm8:    name = "Imm8"; break;
+        case Operand::Imm16:   name = "Imm16"; break;
+        case Operand::B3:      name = "B3"; break;
+        case Operand::TGT3:    name = "TGT3"; break;
+        case Operand::NZ:      name = "NZ"; break;
+        case Operand::Z:       name = "Z"; break;
+        case Operand::NC:      name = "NC"; break;
+        case Operand::HLPlus:  name = "HL+"; break;
+        case Operand::HLMinus: name = "HL-"; break;
+        default:               name = "Unknown"; break;
+        }
+        return std::formatter<std::string_view>::format(name, ctx);
+    }
+};
+
+template <>
+struct std::formatter<Instruction>
+{
+    constexpr auto parse(std::format_parse_context& ctx) {
+        return ctx.begin();
+    }
+
+    auto format(const Instruction& Instr, std::format_context& ctx) const {
+        return std::format_to(ctx.out(),
+            "Instruction(Type: {}, Src: {}, Dst: {}, Cycles: {}, Bytes: {})",
+            Instr.type, Instr.src, Instr.dst, Instr.cycles, Instr.bytes
+        );
+    }
 };

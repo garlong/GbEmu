@@ -143,6 +143,7 @@
   </ItemDefinitionGroup>
   <ItemGroup>
     <ClCompile Include="src\Console.cpp" />
+    <ClCompile Include="src\Cpu\Common.cpp" />
     <ClCompile Include="src\Cpu\Cpu.cpp" />
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>

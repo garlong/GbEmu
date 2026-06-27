@@ -12,9 +12,12 @@ public:
 	{
 		for (const auto& byte : bytes)
 		{
-			std::print("{0}\n", cpu.decode(byte));
+			Instruction instr = cpu.decode(byte);
+
+			std::println("0x{:02X} -> {}", byte, instr);
 		}
 	}
 private:
 	Cpu cpu{};
 };
+

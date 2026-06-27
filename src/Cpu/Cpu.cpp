@@ -5,30 +5,6 @@ static uint8_t getBits(const uint8_t byte, const uint8_t shift, const uint8_t ma
 	return (byte >> shift) & mask;
 }
 
-Instruction Cpu::decode(const uint8_t byte)
-{
-	// info taken from https://gbdev.io/pandocs/CPU_Instruction_Set.html
-	uint8_t opcode = getBits(byte, 6, 0b11);
-
-	switch (opcode)
-	{
-	case 0:
-		return decodeBlock0(byte);
-
-	case 1:
-		break;
-
-	case 2:
-		break;
-
-	case 3:
-		break;
-
-	default:
-		break;
-	}
-}
-
 Instruction decodeBlock0_000(const uint8_t byte)
 {
 	uint8_t bit5 = getBits(byte, 5, 0b1);
@@ -262,5 +238,29 @@ Instruction decodeBlock0(const uint8_t byte)
 	case 0b101: return decodeBlock0_101(byte);
 	case 0b110: return decodeBlock0_110(byte);
 	case 0b111: return decodeBlock0_111(byte);
+	}
+}
+
+Instruction Cpu::decode(const uint8_t byte)
+{
+	// info taken from https://gbdev.io/pandocs/CPU_Instruction_Set.html
+	uint8_t opcode = getBits(byte, 6, 0b11);
+
+	switch (opcode)
+	{
+	case 0:
+		return decodeBlock0(byte);
+
+	case 1:
+		break;
+
+	case 2:
+		break;
+
+	case 3:
+		break;
+
+	default:
+		break;
 	}
 }

@@ -10,4 +10,5 @@ int main()
 	};
 
 	Console console{};
+	console.testBytes(testBytes);
 }
