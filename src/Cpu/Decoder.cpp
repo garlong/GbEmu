@@ -353,13 +353,13 @@ Instruction Decoder::decodeBlock3_001(const uint8_t byte)
 		return Instruction{ .type = InstructionType::POP, .src = Operand::None, .dst = byteToR16Stk(getBits(byte, 4, 0b11)), .cycles = 3, .bytes = 1, };
 	}
 
-	uint8_t bit43 = getBits(byte, 3, 0b11);
-	switch (bit43)
+	uint8_t bit543 = getBits(byte, 3, 0b111);
+	switch (bit543)
 	{
-	case 0b00: return Instruction{ .type = InstructionType::RET, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
-	case 0b01: return Instruction{ .type = InstructionType::RETI, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
-	case 0b10: return Instruction{ .type = InstructionType::JP, .src = Operand::HL, .dst = Operand::PC, .cycles = 1, .bytes = 1, };
-	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::HL, .dst = Operand::SP, .cycles = 2, .bytes = 1, };
+	case 0b001: return Instruction{ .type = InstructionType::RET, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
+	case 0b011: return Instruction{ .type = InstructionType::RETI, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
+	case 0b101: return Instruction{ .type = InstructionType::JP, .src = Operand::HL, .dst = Operand::PC, .cycles = 1, .bytes = 1, };
+	case 0b111: return Instruction{ .type = InstructionType::LD, .src = Operand::HL, .dst = Operand::SP, .cycles = 2, .bytes = 1, };
 	}
 }
 

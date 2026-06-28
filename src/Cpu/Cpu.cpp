@@ -1,4 +1,5 @@
 #include "Cpu.hpp"
+#include <print>
 
 uint8_t Cpu::getNextByte()
 {
@@ -18,6 +19,7 @@ void Cpu::execute(const Instruction& instr)
 // FDE cycle
 void Cpu::tick()
 {
+	auto savedPC = PC;
 	Instruction instr = decode(getNextByte());
-	
+	std::print("{:x} -> {}\n", savedPC, instr);
 }
