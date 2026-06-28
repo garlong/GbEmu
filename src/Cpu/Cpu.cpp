@@ -1,8 +1,14 @@
 #include "Cpu.hpp"
+#include <stdexcept>
 
 static uint8_t getBits(const uint8_t byte, const uint8_t shift, const uint8_t mask)
 {
 	return (byte >> shift) & mask;
+}
+
+uint8_t Cpu::getNextInstruction()
+{
+	return 2;
 }
 
 Instruction Cpu::decodeBlock0_000(const uint8_t byte)
@@ -56,9 +62,7 @@ Instruction Cpu::decodeBlock0_000(const uint8_t byte)
 				.bytes = 2,
 			};
 
-		default:
-			// invalid
-			break;
+		default: throw std::runtime_error("Invalid Opcode for Block 0");
 		}
 	}
 	else
@@ -391,9 +395,7 @@ Instruction Cpu::decodeBlock3_011(const uint8_t byte)
 	case 0b001: return decodeBlockPrefix(getNextInstruction());
 	case 0b110: return Instruction{ .type = InstructionType::DI, .src = Operand::None, .dst = Operand::None, .cycles = 1, .bytes = 1, };
 	case 0b111: return Instruction{ .type = InstructionType::EI, .src = Operand::None, .dst = Operand::None, .cycles = 1, .bytes = 1, };
-	default:
-		// invalid
-		break;
+	default: throw std::runtime_error("Invalid Opcode for Block 3");
 	}
 }
 
@@ -481,6 +483,6 @@ Instruction Cpu::decode(const uint8_t byte)
 		return decodeBlock3(byte);
 
 	default:
-		break;
+		throw std::runtime_error("Invalid Opcode");
 	}
 }

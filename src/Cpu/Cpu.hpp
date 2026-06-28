@@ -1,16 +1,17 @@
 #pragma once
 #include <cstdint>
 #include "Common.hpp"
+#include "../Memory/Bus.hpp"
 
 class Cpu
 {
 public:
+	Cpu(Bus& bus) : mBus{bus} {}
 	void read(Register reg);
 	void write(Register reg);
 	Instruction decode(const uint8_t byte);
 private:
-	class Bus; // remove this later
-	Bus& bus;
+	Bus& mBus;
 
 	uint16_t AF{};
 	uint16_t BC{};

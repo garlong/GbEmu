@@ -1,5 +1,8 @@
 #pragma once
 #include "Cpu/Cpu.hpp"
+#include "Memory/Mmu.hpp"
+#include "Memory/Cartridge.hpp"
+#include "Memory/Bus.hpp"
 
 class Console
 {
@@ -18,6 +21,8 @@ public:
 		}
 	}
 private:
-	Cpu cpu{};
+	Mmu mmu{};
+	Bus bus{ mmu };
+	Cpu cpu{ bus };
 };
 

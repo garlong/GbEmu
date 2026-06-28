@@ -148,9 +148,12 @@
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Memory\Bus.hpp" />
     <ClInclude Include="src\Console.hpp" />
     <ClInclude Include="src\Cpu\Common.hpp" />
     <ClInclude Include="src\Cpu\Cpu.hpp" />
+    <ClInclude Include="src\Memory\Cartridge.hpp" />
+    <ClInclude Include="src\Memory\Mmu.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
