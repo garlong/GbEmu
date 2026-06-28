@@ -145,9 +145,13 @@
     <ClCompile Include="src\Console.cpp" />
     <ClCompile Include="src\Cpu\Common.cpp" />
     <ClCompile Include="src\Cpu\Cpu.cpp" />
+    <ClCompile Include="src\Cpu\Decoder.cpp" />
+    <ClCompile Include="src\Cpu\Executor.cpp" />
     <ClCompile Include="src\main.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="src\Cpu\Executor.hpp" />
+    <ClInclude Include="src\Cpu\Decoder.hpp" />
     <ClInclude Include="src\Memory\Bus.hpp" />
     <ClInclude Include="src\Console.hpp" />
     <ClInclude Include="src\Cpu\Common.hpp" />
