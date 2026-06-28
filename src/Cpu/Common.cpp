@@ -63,3 +63,18 @@ Operand byteToCond(const uint8_t byte)
     default: return Operand::None;
     }
 }
+
+Operand byteToIdx3(const uint8_t byte)
+{
+    switch (byte)
+    {
+    case 0b000: return Operand::Idx0;
+    case 0b001: return Operand::Idx1;
+    case 0b010: return Operand::Idx2;
+    case 0b011: return Operand::Idx3;
+    case 0b100: return Operand::Idx4;
+    case 0b101: return Operand::Idx5;
+    case 0b110: return Operand::Idx6;
+    case 0b111: return Operand::Idx7;
+    }
+}

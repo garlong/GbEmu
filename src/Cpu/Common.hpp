@@ -32,6 +32,7 @@ enum class Operand
 	B3, TGT3,
 	NZ, Z, NC,
 	HLPlus, HLMinus,
+    Idx0, Idx1, Idx2, Idx3, Idx4, Idx5, Idx6, Idx7
 };
 
 Operand byteToR8(const uint8_t byte);
@@ -43,6 +44,8 @@ Operand byteToR16Stk(const uint8_t byte);
 Operand byteToR16Mem(const uint8_t byte);
 
 Operand byteToCond(const uint8_t byte);
+
+Operand byteToIdx3(const uint8_t byte);
 
 struct Instruction
 {

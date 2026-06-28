@@ -19,6 +19,8 @@ private:
 	uint16_t SP{};
 	uint16_t PC{};
 
+	uint8_t getNextInstruction();
+
 	Instruction decodeBlock0_000(const uint8_t byte);
 	Instruction decodeBlock0_001(const uint8_t byte);
 	Instruction decodeBlock0_010(const uint8_t byte);
@@ -42,4 +44,6 @@ private:
 	Instruction decodeBlock3_110(const uint8_t byte);
 	Instruction decodeBlock3_111(const uint8_t byte);
 	Instruction decodeBlock3(const uint8_t byte);
+
+	Instruction decodeBlockPrefix(const uint8_t byte);
 };
