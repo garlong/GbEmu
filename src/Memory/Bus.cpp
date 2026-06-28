@@ -2,5 +2,6 @@
 
 std::uint8_t Bus::read(std::uint16_t addr)
 {
-	return 0;
+	// for now just read it from the ram
+	return mMmu.mMemory.at(addr);
 }

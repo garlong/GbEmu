@@ -388,7 +388,7 @@ Instruction Decoder::decodeBlock3_011(const uint8_t byte)
 	switch (bit543)
 	{
 	case 0b000: return Instruction{ .type = InstructionType::JP, .src = Operand::Imm16, .dst = Operand::PC, .cycles = 4, .bytes = 3, };
-	case 0b001: return decodeBlockPrefix(mCpu.getNextInstruction());
+	case 0b001: return decodeBlockPrefix(mCpu.getNextByte());
 	case 0b110: return Instruction{ .type = InstructionType::DI, .src = Operand::None, .dst = Operand::None, .cycles = 1, .bytes = 1, };
 	case 0b111: return Instruction{ .type = InstructionType::EI, .src = Operand::None, .dst = Operand::None, .cycles = 1, .bytes = 1, };
 	default: throw std::runtime_error("Invalid Opcode for Block 3");

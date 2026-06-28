@@ -8,10 +8,8 @@ class Cpu
 {
 public:
 	Cpu(Bus& bus) : mBus{ bus }, mDecoder{ *this }, mExecutor{ *this } {}
-	void read(Register reg);
-	void write(Register reg);
-	Instruction decode(const uint8_t byte);
-	void execute(const Instruction& instr);
+	void tick();
+
 
 	friend class Decoder;
 	friend class Executor;
@@ -27,5 +25,9 @@ private:
 	Decoder mDecoder;
 	Executor mExecutor;
 
-	uint8_t getNextInstruction();
+	uint8_t getNextByte();
+	void read(Register reg);
+	void write(Register reg);
+	Instruction decode(const uint8_t byte);
+	void execute(const Instruction& instr);
 };

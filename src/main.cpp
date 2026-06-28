@@ -4,11 +4,7 @@
 
 int main()
 {
-	std::vector<uint8_t> testBytes =
-	{
-		0x00, 0x18, 0x20, 0x08, 0x01, 0x31, 0x09, 0x1A, 0x03, 0x3D, 0x06, 0x07, 0x2F
-	};
-
 	Console console{};
-	console.testBytes(testBytes);
+	console.loadRom("./res/cpu_instrs.gb");
+	console.run();
 }
