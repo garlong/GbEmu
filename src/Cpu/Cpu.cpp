@@ -5,7 +5,7 @@ static uint8_t getBits(const uint8_t byte, const uint8_t shift, const uint8_t ma
 	return (byte >> shift) & mask;
 }
 
-Instruction decodeBlock0_000(const uint8_t byte)
+Instruction Cpu::decodeBlock0_000(const uint8_t byte)
 {
 	uint8_t bit5 = getBits(byte, 5, 0b1);
 	uint8_t bit43 = getBits(byte, 3, 0b11);
@@ -75,7 +75,7 @@ Instruction decodeBlock0_000(const uint8_t byte)
 	}
 }
 
-Instruction decodeBlock0_001(const uint8_t byte)
+Instruction Cpu::decodeBlock0_001(const uint8_t byte)
 {
 	uint8_t bit3 = getBits(byte, 3, 0b1);
 	uint8_t bit54 = getBits(byte, 4, 0b11);
@@ -105,7 +105,7 @@ Instruction decodeBlock0_001(const uint8_t byte)
 	}
 }
 
-Instruction decodeBlock0_010(const uint8_t byte)
+Instruction Cpu::decodeBlock0_010(const uint8_t byte)
 {
 	uint8_t bit3 = getBits(byte, 3, 0b1);
 	uint8_t bit54 = getBits(byte, 4, 0b11);
@@ -135,7 +135,7 @@ Instruction decodeBlock0_010(const uint8_t byte)
 	}
 }
 
-Instruction decodeBlock0_011(const uint8_t byte)
+Instruction Cpu::decodeBlock0_011(const uint8_t byte)
 {
 	uint8_t bit3 = getBits(byte, 3, 0b1);
 	uint8_t bit54 = getBits(byte, 4, 0b11);
@@ -165,7 +165,7 @@ Instruction decodeBlock0_011(const uint8_t byte)
 	}
 }
 
-Instruction decodeBlock0_100(const uint8_t byte)
+Instruction Cpu::decodeBlock0_100(const uint8_t byte)
 {
 	// inc r8
 	return Instruction
@@ -178,7 +178,7 @@ Instruction decodeBlock0_100(const uint8_t byte)
 	};
 }
 
-Instruction decodeBlock0_101(const uint8_t byte)
+Instruction Cpu::decodeBlock0_101(const uint8_t byte)
 {
 	// dec r8
 	return Instruction
@@ -191,7 +191,7 @@ Instruction decodeBlock0_101(const uint8_t byte)
 	};
 }
 
-Instruction decodeBlock0_110(const uint8_t byte)
+Instruction Cpu::decodeBlock0_110(const uint8_t byte)
 {
 	// ld r8, imm8
 	return Instruction
@@ -204,7 +204,7 @@ Instruction decodeBlock0_110(const uint8_t byte)
 	};
 }
 
-Instruction decodeBlock0_111(const uint8_t byte)
+Instruction Cpu::decodeBlock0_111(const uint8_t byte)
 {
 	uint8_t bit543 = getBits(byte, 3, 0b111);
 
@@ -223,7 +223,7 @@ Instruction decodeBlock0_111(const uint8_t byte)
 	return table[bit543];
 }
 
-Instruction decodeBlock0(const uint8_t byte)
+Instruction Cpu::decodeBlock0(const uint8_t byte)
 {
 	// Block 0 is further seperated by the first 3 bits
 	uint8_t tribble = byte & 0b111;
@@ -241,6 +241,159 @@ Instruction decodeBlock0(const uint8_t byte)
 	}
 }
 
+Instruction Cpu::decodeBlock1(const uint8_t byte)
+{
+	uint8_t bit543210 = getBits(byte, 0, 0b111111);
+
+	if (bit543210 == 0b110110)
+	{
+		// halt
+		return Instruction
+		{
+			.type = InstructionType::HALT,
+			.src = Operand::None,
+			.dst = Operand::None,
+			.cycles = 0,
+			.bytes = 1,
+		};
+	}
+	else
+	{
+		// ld r8, r8
+		uint8_t bit543 = getBits(byte, 3, 0b111);
+		uint8_t bit210 = getBits(byte, 0, 0b111);
+		return Instruction
+		{
+			.type = InstructionType::LD,
+			.src = byteToR8(bit210),
+			.dst = byteToR8(bit543),
+			.cycles = 1,
+			.bytes = 1,
+		};
+	}
+}
+
+Instruction Cpu::decodeBlock2(const uint8_t byte)
+{
+	uint8_t bit543 = getBits(byte, 3, 0b111);
+	uint8_t bit321 = getBits(byte, 0, 0b111);
+	switch (bit543)
+	{
+	case 0b000:
+		return Instruction{ .type = InstructionType::ADD, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b001:
+		return Instruction {.type = InstructionType::ADC, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b010:
+		return Instruction {.type = InstructionType::SUB, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b011:
+		return Instruction {.type = InstructionType::SBC, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b100:
+		return Instruction {.type = InstructionType::AND, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b101:
+		return Instruction {.type = InstructionType::XOR, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b110:
+		return Instruction {.type = InstructionType::OR, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	case 0b111:
+		return Instruction {.type = InstructionType::CP, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+	}
+}
+
+Instruction Cpu::decodeBlock3_000(const uint8_t byte)
+{
+	uint8_t bit5 = getBits(byte, 5, 0b1);
+	if (bit5 == 0b0)
+	{
+		return Instruction{ .type = InstructionType::RET, .src = byteToCond(getBits(byte, 3, 0b11)), .dst = Operand::None, .cycles = 2, .bytes = 1,};
+	}
+
+	uint8_t bit43 = getBits(byte, 3, 0b11);
+	switch (bit43)
+	{
+	case 0b00: return Instruction{ .type = InstructionType::LDH, .src = Operand::A, .dst = Operand::Imm8, .cycles = 3, .bytes = 2, };
+	case 0b01: return Instruction{ .type = InstructionType::ADD, .src = Operand::Imm8, .dst = Operand::SP, .cycles = 4, .bytes = 2, };
+	case 0b10: return Instruction{ .type = InstructionType::LDH, .src = Operand::Imm8, .dst = Operand::A, .cycles = 3, .bytes = 2, };
+	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::Imm8, .dst = Operand::HL, .cycles = 3, .bytes = 2, };
+	}
+}
+
+Instruction Cpu::decodeBlock3_001(const uint8_t byte)
+{
+	uint8_t bit3 = getBits(byte, 3, 0b1);
+	if (bit3 == 0b0)
+	{
+		return Instruction{ .type = InstructionType::POP, .src = Operand::None, .dst = byteToR16Stk(getBits(byte, 4, 0b11)), .cycles = 3, .bytes = 1,};
+	}
+
+	uint8_t bit43 = getBits(byte, 3, 0b11);
+	switch (bit43)
+	{
+	case 0b00: return Instruction{ .type = InstructionType::RET, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
+	case 0b01: return Instruction{ .type = InstructionType::RETI, .src = Operand::None, .dst = Operand::None, .cycles = 4, .bytes = 1, };
+	case 0b10: return Instruction{ .type = InstructionType::JP, .src = Operand::HL, .dst = Operand::PC, .cycles = 1, .bytes = 1, };
+	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::HL, .dst = Operand::SP, .cycles = 2, .bytes = 1, };
+	}
+}
+
+Instruction Cpu::decodeBlock3_010(const uint8_t byte)
+{
+	uint8_t bit5 = getBits(byte, 5, 0b1);
+	if (bit5 == 0b0)
+	{
+		return Instruction{ .type = InstructionType::JP, .src = byteToCond(getBits(byte, 3, 0b11)), .dst = Operand::Imm16, .cycles = 3, .bytes = 3, };
+	}
+
+	uint8_t bit43 = getBits(byte, 3, 0b11);
+	switch (bit43)
+	{
+	case 0b00: return Instruction{ .type = InstructionType::LDH, .src = Operand::A, .dst = Operand::C, .cycles = 2, .bytes = 1, };
+	case 0b01: return Instruction{ .type = InstructionType::LD, .src = Operand::A, .dst = Operand::Imm16, .cycles = 4, .bytes = 3, };
+	case 0b10: return Instruction{ .type = InstructionType::LDH, .src = Operand::C, .dst = Operand::A, .cycles = 2, .bytes = 1, };
+	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::Imm16, .dst = Operand::A, .cycles = 4, .bytes = 3, };
+	}
+}
+
+Instruction Cpu::decodeBlock3_110(const uint8_t byte)
+{
+	uint8_t bit543 = getBits(byte, 3, 0b111);
+	switch (bit543)
+	{
+	case 0b000:
+		return Instruction{ .type = InstructionType::ADD, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b001:
+		return Instruction{ .type = InstructionType::ADC, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b010:
+		return Instruction{ .type = InstructionType::SUB, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b011:
+		return Instruction{ .type = InstructionType::SBC, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b100:
+		return Instruction{ .type = InstructionType::AND, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b101:
+		return Instruction{ .type = InstructionType::XOR, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b110:
+		return Instruction{ .type = InstructionType::OR, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	case 0b111:
+		return Instruction{ .type = InstructionType::CP, .src = Operand::Imm8, .dst = Operand::A, .cycles = 1, .bytes = 2, };
+	}
+}
+
+Instruction Cpu::decodeBlock3(const uint8_t byte)
+{
+	// Block 3 is further seperated by the first 3 bits
+	uint8_t tribble = byte & 0b111;
+
+	switch (tribble)
+	{
+	case 0b000: return decodeBlock3_000(byte);
+	case 0b001: return decodeBlock3_001(byte);
+	case 0b010: return decodeBlock3_010(byte);
+	case 0b011: return decodeBlock3_011(byte);
+	case 0b100: return decodeBlock3_100(byte);
+	case 0b101: return decodeBlock3_101(byte);
+	case 0b110: return decodeBlock3_110(byte);
+	case 0b111: return decodeBlock3_111(byte);
+	}
+}
+
 Instruction Cpu::decode(const uint8_t byte)
 {
 	// info taken from https://gbdev.io/pandocs/CPU_Instruction_Set.html
@@ -252,13 +405,13 @@ Instruction Cpu::decode(const uint8_t byte)
 		return decodeBlock0(byte);
 
 	case 1:
-		break;
+		return decodeBlock1(byte);
 
 	case 2:
-		break;
+		return decodeBlock2(byte);
 
 	case 3:
-		break;
+		return decodeBlock3(byte);
 
 	default:
 		break;

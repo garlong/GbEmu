@@ -3,5 +3,5 @@
     <Platform Name="x64" />
     <Platform Name="x86" />
   </Configurations>
-  <Project Path="dmgemu.vcxproj" />
+  <Project Path="dmgemu.vcxproj" Id="a7695ad5-ac03-4f95-ad30-2f646971a2b6" />
 </Solution>
