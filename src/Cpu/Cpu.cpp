@@ -3,7 +3,7 @@
 
 uint8_t Cpu::getNextInstruction()
 {
-	return 2;
+	return mBus.read(++PC);
 }
 
 Instruction Cpu::decode(const uint8_t byte)

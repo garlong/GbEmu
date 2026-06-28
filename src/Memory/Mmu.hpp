@@ -3,6 +3,6 @@
 
 class Mmu
 {
-private:
-	std::array<uint8_t, 0xFFF> mMemory{};
+public:
+	std::array<std::uint8_t, 0xFFFF> mMemory{};
 };
