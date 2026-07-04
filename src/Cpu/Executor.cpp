@@ -27,6 +27,10 @@ void Executor::jp(const Instruction& instr)
 
 	default:
 		// Assume it is jp cond, imm16
+		if (mCpu.checkCond(instr.src))
+		{
+			mCpu.PC = mCpu.getImm16();
+		}
 		return;
 	}
 }
