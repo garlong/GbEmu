@@ -11,4 +11,8 @@ public:
 private:
 	Cpu& mCpu;
 
+	void ld(const Instruction& instr);
+	void call(const Instruction& instr);
+	void jp(const Instruction& instr);
+	void jr(const Instruction& instr);
 };

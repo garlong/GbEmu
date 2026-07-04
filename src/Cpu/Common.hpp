@@ -2,11 +2,19 @@
 #include <cstdint>
 #include <format>
 
-enum class Register
+enum class FlagCond
 {
-	None,
-	A, B, C, D, E, F, H, L,
-	AF, BC, DE, HL, SP, PC
+    Z, N, H, C,
+};
+
+enum class HighRegister
+{
+    AF, BC, DE, HL, SP, PC,
+};
+
+enum class LowRegister
+{
+    A, B, C, D, E, H, L, FLAG,
 };
 
 enum class InstructionType
@@ -55,32 +63,6 @@ struct Instruction
 	Operand dst{};
 	size_t cycles{};
 	size_t bytes{};
-};
-
-template <>
-struct std::formatter<Register> : std::formatter<std::string_view> {
-    auto format(Register r, std::format_context& ctx) const {
-        std::string_view name;
-        switch (r) {
-        case Register::None: name = "None"; break;
-        case Register::A:    name = "A"; break;
-        case Register::B:    name = "B"; break;
-        case Register::C:    name = "C"; break;
-        case Register::D:    name = "D"; break;
-        case Register::E:    name = "E"; break;
-        case Register::F:    name = "F"; break;
-        case Register::H:    name = "H"; break;
-        case Register::L:    name = "L"; break;
-        case Register::AF:   name = "AF"; break;
-        case Register::BC:   name = "BC"; break;
-        case Register::DE:   name = "DE"; break;
-        case Register::HL:   name = "HL"; break;
-        case Register::SP:   name = "SP"; break;
-        case Register::PC:   name = "PC"; break;
-        default:             name = "Unknown"; break;
-        }
-        return std::formatter<std::string_view>::format(name, ctx);
-    }
 };
 
 template <>

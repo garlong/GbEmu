@@ -3,16 +3,15 @@
 #include "Decoder.hpp"
 #include "Executor.hpp"
 #include "../Memory/Bus.hpp"
+#include <variant>
 
 class Cpu
 {
+friend class Decoder;
+friend class Executor;
 public:
 	Cpu(Bus& bus) : mBus{ bus }, mDecoder{ *this }, mExecutor{ *this } {}
 	void tick();
-
-
-	friend class Decoder;
-	friend class Executor;
 private:
 	uint16_t AF{};
 	uint16_t BC{};
@@ -21,13 +20,18 @@ private:
 	uint16_t SP{};
 	uint16_t PC{0x100};
 
+	uint8_t getLowRegister(LowRegister reg);
+	uint16_t getHighRegister(HighRegister reg);
+	bool checkCond(std::variant<FlagCond, Operand> cond);
+
 	Bus& mBus;
 	Decoder mDecoder;
 	Executor mExecutor;
 
 	uint8_t getNextByte();
-	void read(Register reg);
-	void write(Register reg);
 	Instruction decode(const uint8_t byte);
 	void execute(const Instruction& instr);
+
+	uint8_t getImm8();
+	uint16_t getImm16();
 };
