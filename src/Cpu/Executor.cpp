@@ -70,7 +70,7 @@ void Executor::ld(const Instruction& instr)
 	// ld a, [r16mem]
 	if (instr.dst == Operand::A && operandIsR16Mem(instr.src))
 	{
-		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getBigRegister(instr.dst));
+		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getBigRegister(instr.src));
 		return;
 	}
 
@@ -93,7 +93,7 @@ void Executor::ld(const Instruction& instr)
 	// ld hl, sp + imm8
 	if (instr.dst == Operand::HL && instr.src == Operand::Imm8)
 	{
-		mCpu.getBigRegister(BigRegister::HL) = mCpu.PC + mCpu.getImm8();
+		mCpu.getBigRegister(BigRegister::HL) = mCpu.SP + mCpu.getImm8();
 		return;
 	}
 
