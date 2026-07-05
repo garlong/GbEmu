@@ -123,6 +123,27 @@ bool Cpu::checkCond(std::variant<FlagCond, Operand> cond)
 	}
 }
 
+void Cpu::setFlag(FlagCond flag, bool value)
+{
+	uint8_t shift{};
+	switch (flag)
+	{
+	case FlagCond::Z: shift = 7; break;
+	case FlagCond::N: shift = 6; break;
+	case FlagCond::H: shift = 5; break;
+	case FlagCond::C: shift = 4; break;
+	}
+
+	if (value)
+	{
+		getSmallRegister(SmallRegister::FLAG) |= (1 << shift);
+	}
+	else
+	{
+		getSmallRegister(SmallRegister::FLAG) &= ~(1 << shift);
+	}
+}
+
 // FDE cycle
 void Cpu::tick()
 {

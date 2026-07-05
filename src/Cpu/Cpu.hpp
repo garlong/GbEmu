@@ -23,6 +23,7 @@ private:
 	uint8_t& getSmallRegister(std::variant<SmallRegister, Operand> reg);
 	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);
 	bool checkCond(std::variant<FlagCond, Operand> cond);
+	void setFlag(FlagCond flag, bool value);
 
 	Bus& mBus;
 	Decoder mDecoder;

@@ -64,6 +64,16 @@ void Executor::ld(const Instruction& instr)
 	if (operandIsR16Mem(instr.dst) && instr.src == Operand::A)
 	{
 		mCpu.mBus.write(mCpu.getBigRegister(instr.dst), mCpu.getSmallRegister(SmallRegister::A));
+		
+		if (instr.dst == Operand::HLMinus)
+		{
+			mCpu.getBigRegister(BigRegister::HL) -= 1;
+		}
+		else if (instr.dst == Operand::HLPlus)
+		{
+			mCpu.getBigRegister(BigRegister::HL) += 1;
+		}
+		
 		return;
 	}
 
@@ -93,7 +103,14 @@ void Executor::ld(const Instruction& instr)
 	// ld hl, sp + imm8
 	if (instr.dst == Operand::HL && instr.src == Operand::Imm8)
 	{
-		mCpu.getBigRegister(BigRegister::HL) = mCpu.SP + mCpu.getImm8();
+		uint8_t imm8 = mCpu.getImm8();
+		uint16_t sum = mCpu.SP + static_cast<int8_t>(imm8);
+		mCpu.getBigRegister(BigRegister::HL) = sum;
+
+		mCpu.setFlag(FlagCond::Z, 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, ((mCpu.SP & 0xF) + (imm8 & 0xF)) > 0xF);
+		mCpu.setFlag(FlagCond::C, ((mCpu.SP & 0xFF) + imm8) > 0xFF);
 		return;
 	}
 
