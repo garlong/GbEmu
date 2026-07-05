@@ -32,7 +32,7 @@ Instruction Decoder::decodeBlock0_000(const uint8_t byte)
 			{
 				.type = InstructionType::LD,
 				.src = Operand::SP,
-				.dst = Operand::Imm16,
+				.dst = Operand::Imm16Mem,
 				.cycles = 5,
 				.bytes = 3,
 			};
@@ -375,9 +375,9 @@ Instruction Decoder::decodeBlock3_010(const uint8_t byte)
 	switch (bit43)
 	{
 	case 0b00: return Instruction{ .type = InstructionType::LDH, .src = Operand::A, .dst = Operand::C, .cycles = 2, .bytes = 1, };
-	case 0b01: return Instruction{ .type = InstructionType::LD, .src = Operand::A, .dst = Operand::Imm16, .cycles = 4, .bytes = 3, };
+	case 0b01: return Instruction{ .type = InstructionType::LD, .src = Operand::A, .dst = Operand::Imm16Mem, .cycles = 4, .bytes = 3, };
 	case 0b10: return Instruction{ .type = InstructionType::LDH, .src = Operand::C, .dst = Operand::A, .cycles = 2, .bytes = 1, };
-	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::Imm16, .dst = Operand::A, .cycles = 4, .bytes = 3, };
+	case 0b11: return Instruction{ .type = InstructionType::LD, .src = Operand::Imm16Mem, .dst = Operand::A, .cycles = 4, .bytes = 3, };
 	}
 }
 

@@ -1,5 +1,6 @@
 #include "Cpu.hpp"
 #include <print>
+#include <span>
 
 uint8_t Cpu::getNextByte()
 {
@@ -25,30 +26,79 @@ uint16_t Cpu::getImm16()
 {
 	uint8_t low = mBus.read(PC++);
 	uint8_t high = mBus.read(PC++);
-	uint16_t res = 0 | (low) | (high << 8);
-	std::print("Retruned Imm16 value 0x{:x}\n", res);
-	return res;
+	return 0 | (low) | (high << 8);
 }
 
-uint8_t Cpu::getLowRegister(LowRegister reg)
+uint8_t& Cpu::getSmallRegister(std::variant<SmallRegister, Operand> reg)
 {
 	// DMG Registers are Big Endian
-	switch (reg)
+	if (std::holds_alternative<SmallRegister>(reg))
 	{
-	case LowRegister::A: return getHighRegister(HighRegister::AF) >> 8 & 0xFF;
-	case LowRegister::FLAG: return getHighRegister(HighRegister::AF) & 0xFF;
-	case LowRegister::B: return getHighRegister(HighRegister::BC) >> 8 & 0xFF;
-	case LowRegister::C: return getHighRegister(HighRegister::BC) & 0xFF;
-	case LowRegister::D: return getHighRegister(HighRegister::DE) >> 8 & 0xFF;
-	case LowRegister::E: return getHighRegister(HighRegister::DE) & 0xFF;
-	case LowRegister::H: return getHighRegister(HighRegister::HL) >> 8 & 0xFF;
-	case LowRegister::L: return getHighRegister(HighRegister::HL) & 0xFF;
+		switch (std::get<SmallRegister>(reg))
+		{
+		case SmallRegister::A: return reinterpret_cast<uint8_t*>(&AF)[1];
+		case SmallRegister::FLAG: return reinterpret_cast<uint8_t&>(AF);
+		case SmallRegister::B: return reinterpret_cast<uint8_t*>(&BC)[1];
+		case SmallRegister::C: return reinterpret_cast<uint8_t&>(BC);
+		case SmallRegister::D: return reinterpret_cast<uint8_t*>(&DE)[1];
+		case SmallRegister::E: return reinterpret_cast<uint8_t&>(DE);
+		case SmallRegister::H: return reinterpret_cast<uint8_t*>(&HL)[1];
+		case SmallRegister::L: return reinterpret_cast<uint8_t&>(HL);
+		}
+	}
+	else if (std::holds_alternative<Operand>(reg))
+	{
+		switch (std::get<Operand>(reg))
+		{
+		case Operand::A: return reinterpret_cast<uint8_t*>(&AF)[1];
+		case Operand::B: return reinterpret_cast<uint8_t*>(&BC)[1];
+		case Operand::C: return reinterpret_cast<uint8_t&>(BC);
+		case Operand::D: return reinterpret_cast<uint8_t*>(&DE)[1];
+		case Operand::E: return reinterpret_cast<uint8_t&>(DE);
+		case Operand::H: return reinterpret_cast<uint8_t*>(&HL)[1];
+		case Operand::L: return reinterpret_cast<uint8_t&>(DE);
+		}
+	}
+}
+
+uint16_t& Cpu::getBigRegister(std::variant<BigRegister, Operand> reg)
+{
+	if (std::holds_alternative<BigRegister>(reg))
+	{
+		switch (std::get<BigRegister>(reg))
+		{
+		case BigRegister::AF: return AF;
+		case BigRegister::BC: return BC;
+		case BigRegister::DE: return DE;
+		case BigRegister::HL: return HL;
+		case BigRegister::SP: return SP;
+		case BigRegister::PC: return PC;
+		}
+	}
+	else if (std::holds_alternative<Operand>(reg))
+	{
+		switch (std::get<Operand>(reg))
+		{
+		case Operand::AF: return AF;
+		case Operand::AFStk: return AF;
+		case Operand::BC: return BC;
+		case Operand::BCStk: return BC;
+		case Operand::BCMem: return BC;
+		case Operand::DE: return DE;
+		case Operand::DEStk: return DE;
+		case Operand::DEMem: return DE;
+		case Operand::HL: return HL;
+		case Operand::HLPlus: return HL;
+		case Operand::HLMinus: return HL;
+		case Operand::SP: return SP;
+		case Operand::PC: return PC;
+		}
 	}
 }
 
 bool Cpu::checkCond(std::variant<FlagCond, Operand> cond)
 {
-	uint8_t flagReg = getLowRegister(LowRegister::FLAG);
+	uint8_t flagReg = getSmallRegister(SmallRegister::FLAG);
 	if (std::holds_alternative<FlagCond>(cond))
 	{
 		switch (std::get<FlagCond>(cond))
@@ -69,19 +119,6 @@ bool Cpu::checkCond(std::variant<FlagCond, Operand> cond)
 		case Operand::NC: return !flagReg >> 4 & 0b1;
 		default: throw std::runtime_error("Invalid Arugment for Cpu::checkCond");
 		}
-	}
-}
-
-uint16_t Cpu::getHighRegister(HighRegister reg)
-{
-	switch (reg)
-	{
-	case HighRegister::AF: return AF;
-	case HighRegister::BC: return BC;
-	case HighRegister::DE: return DE;
-	case HighRegister::HL: return HL;
-	case HighRegister::SP: return SP;
-	case HighRegister::PC: return PC;
 	}
 }
 

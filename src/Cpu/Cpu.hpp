@@ -20,8 +20,8 @@ private:
 	uint16_t SP{};
 	uint16_t PC{0x100};
 
-	uint8_t getLowRegister(LowRegister reg);
-	uint16_t getHighRegister(HighRegister reg);
+	uint8_t& getSmallRegister(std::variant<SmallRegister, Operand> reg);
+	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);
 	bool checkCond(std::variant<FlagCond, Operand> cond);
 
 	Bus& mBus;

@@ -15,4 +15,5 @@ private:
 	void call(const Instruction& instr);
 	void jp(const Instruction& instr);
 	void jr(const Instruction& instr);
+	void ldh(const Instruction& instr);
 };

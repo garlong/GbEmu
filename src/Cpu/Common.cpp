@@ -1,5 +1,31 @@
 #include "Common.hpp"
 
+bool operandIsR8(const Operand& op)
+{
+    switch (op)
+    {
+    case Operand::A: return true;
+    case Operand::B: return true;
+    case Operand::C: return true;
+    case Operand::D: return true;
+    case Operand::E: return true;
+    case Operand::H: return true;
+    case Operand::L: return true;
+    default: return false;
+    }
+}
+
+bool operandIsR16(const Operand& op)
+{
+    switch (op)
+    {
+    case Operand::BC: return true;
+    case Operand::DE: return true;
+    case Operand::HL: return true;
+    default: return false;
+    }
+}
+
 Operand byteToR8(const uint8_t byte)
 {
     switch (byte)
@@ -32,10 +58,10 @@ Operand byteToR16Stk(const uint8_t byte)
 {
     switch (byte)
     {
-    case 0: return Operand::BC;
-    case 1: return Operand::DE;
-    case 2: return Operand::HL;
-    case 3: return Operand::AF;
+    case 0: return Operand::BCStk;
+    case 1: return Operand::DEStk;
+    case 2: return Operand::HLStk;
+    case 3: return Operand::AFStk;
     default: return Operand::None;
     }
 }
@@ -44,8 +70,8 @@ Operand byteToR16Mem(const uint8_t byte)
 {
     switch (byte)
     {
-    case 0: return Operand::BC;
-    case 1: return Operand::DE;
+    case 0: return Operand::BCMem;
+    case 1: return Operand::DEMem;
     case 2: return Operand::HLPlus;
     case 3: return Operand::HLMinus;
     default: return Operand::None;
