@@ -11,6 +11,31 @@ bool operandIsR8(const Operand& op)
     case Operand::E: return true;
     case Operand::H: return true;
     case Operand::L: return true;
+    case Operand::HLMem: return true;
+    default: return false;
+    }
+}
+
+bool operandIsR16Stk(const Operand& op)
+{
+    switch (op)
+    {
+    case Operand::BCStk: return true;
+    case Operand::DEStk: return true;
+    case Operand::HLStk: return true;
+    case Operand::AFStk: return true;
+    default: return false;
+    }
+}
+
+bool operandIsR16Mem(const Operand& op)
+{
+    switch (op)
+    {
+    case Operand::BCMem: return true;
+    case Operand::DEMem: return true;
+    case Operand::HLPlus: return true;
+    case Operand::HLMinus: return true;
     default: return false;
     }
 }
@@ -22,6 +47,7 @@ bool operandIsR16(const Operand& op)
     case Operand::BC: return true;
     case Operand::DE: return true;
     case Operand::HL: return true;
+    case Operand::SP: return true;
     default: return false;
     }
 }
@@ -36,7 +62,7 @@ Operand byteToR8(const uint8_t byte)
     case 3: return Operand::E;
     case 4: return Operand::H;
     case 5: return Operand::L;
-    case 6: return Operand::HL;
+    case 6: return Operand::HLMem;
     case 7: return Operand::A;
     default: return Operand::None;
     }

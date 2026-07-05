@@ -8,7 +8,24 @@ void Executor::ld(const Instruction& instr)
 	// ld r8, r8
 	if (operandIsR8(instr.dst) && operandIsR8(instr.src))
 	{
-		mCpu.getSmallRegister(instr.dst) = mCpu.getSmallRegister(instr.src);
+		if (instr.dst != Operand::HLMem && instr.src != Operand::HLMem)
+		{
+			mCpu.getSmallRegister(instr.dst) = mCpu.getSmallRegister(instr.src);
+		}
+		else
+		{
+			if (instr.dst == Operand::HLMem)
+			{
+				// ld [hl], r8
+				mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), mCpu.getSmallRegister(instr.src));
+			}
+			else if (instr.src == Operand::HLMem)
+			{
+				// ld r8, [hl]
+				mCpu.getSmallRegister(instr.dst) = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+			}
+		}
+
 		return;
  	}
 
@@ -42,6 +59,45 @@ void Executor::ld(const Instruction& instr)
 		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getImm16());
 		return;
 	}
+
+	// ld [r16mem], a
+	if (operandIsR16Mem(instr.dst) && instr.src == Operand::A)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(instr.dst), mCpu.getSmallRegister(SmallRegister::A));
+		return;
+	}
+
+	// ld a, [r16mem]
+	if (instr.dst == Operand::A && operandIsR16Mem(instr.src))
+	{
+		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getBigRegister(instr.dst));
+		return;
+	}
+
+	// ld [imm16], sp
+	if (instr.dst == Operand::Imm16Mem && instr.src == Operand::SP)
+	{
+		uint16_t memAddress = mCpu.getImm16();
+		mCpu.mBus.write(memAddress, mCpu.SP & 0xFF );
+		mCpu.mBus.write(memAddress + 1, mCpu.SP >> 8);
+		return;
+	}
+
+	// ld sp, hl
+	if (instr.dst == Operand::SP && instr.src == Operand::HL)
+	{
+		mCpu.getBigRegister(BigRegister::SP) = mCpu.getBigRegister(BigRegister::HL);
+		return;
+	}
+
+	// ld hl, sp + imm8
+	if (instr.dst == Operand::HL && instr.src == Operand::Imm8)
+	{
+		mCpu.getBigRegister(BigRegister::HL) = mCpu.PC + mCpu.getImm8();
+		return;
+	}
+
+	throw std::runtime_error("invalid ld instruction");
 }
 
 void Executor::ldh(const Instruction& instr)
