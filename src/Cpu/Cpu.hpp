@@ -24,11 +24,12 @@ private:
 	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);
 	bool checkCond(std::variant<FlagCond, Operand> cond);
 	void setFlag(FlagCond flag, bool value);
+	void saveReturnAdddress();
 
 	Bus& mBus;
 	Decoder mDecoder;
 	Executor mExecutor;
-
+	
 	uint8_t getNextByte();
 	Instruction decode(const uint8_t byte);
 	void execute(const Instruction& instr);

@@ -177,6 +177,19 @@ void Cpu::setFlag(FlagCond flag, bool value)
 	}
 }
 
+// Pushes the current value of PC onto the stack
+void Cpu::saveReturnAdddress()
+{
+	uint16_t returnAddress = PC;
+	uint8_t lowReturnAddress = returnAddress & 0xFF;
+	uint8_t highReturnAddress = returnAddress >> 8 & 0xFF;
+
+	auto& SP = getBigRegister(BigRegister::SP);
+	mBus.write(--SP, highReturnAddress);
+	mBus.write(--SP, lowReturnAddress);
+
+}
+
 // FDE cycle
 void Cpu::tick()
 {

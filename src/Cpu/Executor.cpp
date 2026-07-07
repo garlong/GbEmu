@@ -123,6 +123,26 @@ void Executor::ldh(const Instruction& instr)
 
 void Executor::call(const Instruction& instr)
 {
+	// CALL n16
+	if (instr.dst == Operand::Imm16 && instr.src == Operand::None)
+	{
+		// Push the return address onto the stack then jump into the address pointed by n16
+		uint16_t address = mCpu.getImm16();
+		mCpu.saveReturnAdddress();
+		mCpu.getBigRegister(Operand::PC) = mCpu.getImm16();
+		return;
+	}
+	else
+	{
+		// CALL cc, n16
+		uint16_t address = mCpu.getImm16();
+		if (mCpu.checkCond(instr.src))
+		{
+			mCpu.saveReturnAdddress();
+			mCpu.getBigRegister(Operand::PC) = mCpu.getImm16();
+		}
+		return;
+	}
 }
 
 void Executor::jp(const Instruction& instr)
