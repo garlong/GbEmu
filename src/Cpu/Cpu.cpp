@@ -1,6 +1,6 @@
 #include "Cpu.hpp"
 #include <print>
-#include <span>
+#include <bit>
 
 uint8_t Cpu::getNextByte()
 {
@@ -34,29 +34,62 @@ uint8_t& Cpu::getSmallRegister(std::variant<SmallRegister, Operand> reg)
 	// DMG Registers are Big Endian
 	if (std::holds_alternative<SmallRegister>(reg))
 	{
-		switch (std::get<SmallRegister>(reg))
+		if constexpr (std::endian::native == std::endian::little)
 		{
-		case SmallRegister::A: return reinterpret_cast<uint8_t*>(&AF)[1];
-		case SmallRegister::FLAG: return reinterpret_cast<uint8_t&>(AF);
-		case SmallRegister::B: return reinterpret_cast<uint8_t*>(&BC)[1];
-		case SmallRegister::C: return reinterpret_cast<uint8_t&>(BC);
-		case SmallRegister::D: return reinterpret_cast<uint8_t*>(&DE)[1];
-		case SmallRegister::E: return reinterpret_cast<uint8_t&>(DE);
-		case SmallRegister::H: return reinterpret_cast<uint8_t*>(&HL)[1];
-		case SmallRegister::L: return reinterpret_cast<uint8_t&>(HL);
+			switch (std::get<SmallRegister>(reg))
+			{
+			case SmallRegister::A: return reinterpret_cast<uint8_t*>(&AF)[1];
+			case SmallRegister::FLAG: return reinterpret_cast<uint8_t&>(AF);
+			case SmallRegister::B: return reinterpret_cast<uint8_t*>(&BC)[1];
+			case SmallRegister::C: return reinterpret_cast<uint8_t&>(BC);
+			case SmallRegister::D: return reinterpret_cast<uint8_t*>(&DE)[1];
+			case SmallRegister::E: return reinterpret_cast<uint8_t&>(DE);
+			case SmallRegister::H: return reinterpret_cast<uint8_t*>(&HL)[1];
+			case SmallRegister::L: return reinterpret_cast<uint8_t&>(HL);
+			}
+		}
+		else
+		{
+			switch (std::get<SmallRegister>(reg))
+			{
+			case SmallRegister::A: return reinterpret_cast<uint8_t&>(AF);
+			case SmallRegister::FLAG: return reinterpret_cast<uint8_t*>(&AF)[1];
+			case SmallRegister::B: return reinterpret_cast<uint8_t&>(BC);
+			case SmallRegister::C: return reinterpret_cast<uint8_t*>(&BC)[1];
+			case SmallRegister::D: return reinterpret_cast<uint8_t&>(DE);
+			case SmallRegister::E: return reinterpret_cast<uint8_t*>(&DE)[1];
+			case SmallRegister::H: return reinterpret_cast<uint8_t&>(HL);
+			case SmallRegister::L: return reinterpret_cast<uint8_t*>(&HL)[1];
+			}
 		}
 	}
 	else if (std::holds_alternative<Operand>(reg))
 	{
-		switch (std::get<Operand>(reg))
+		if constexpr (std::endian::native == std::endian::little)
 		{
-		case Operand::A: return reinterpret_cast<uint8_t*>(&AF)[1];
-		case Operand::B: return reinterpret_cast<uint8_t*>(&BC)[1];
-		case Operand::C: return reinterpret_cast<uint8_t&>(BC);
-		case Operand::D: return reinterpret_cast<uint8_t*>(&DE)[1];
-		case Operand::E: return reinterpret_cast<uint8_t&>(DE);
-		case Operand::H: return reinterpret_cast<uint8_t*>(&HL)[1];
-		case Operand::L: return reinterpret_cast<uint8_t&>(DE);
+			switch (std::get<Operand>(reg))
+			{
+			case Operand::A: return reinterpret_cast<uint8_t*>(&AF)[1];
+			case Operand::B: return reinterpret_cast<uint8_t*>(&BC)[1];
+			case Operand::C: return reinterpret_cast<uint8_t&>(BC);
+			case Operand::D: return reinterpret_cast<uint8_t*>(&DE)[1];
+			case Operand::E: return reinterpret_cast<uint8_t&>(DE);
+			case Operand::H: return reinterpret_cast<uint8_t*>(&HL)[1];
+			case Operand::L: return reinterpret_cast<uint8_t&>(DE);
+			}
+		}
+		else
+		{
+			switch (std::get<Operand>(reg))
+			{
+			case Operand::A: return reinterpret_cast<uint8_t*>(&BC)[1];
+			case Operand::B: return reinterpret_cast<uint8_t*>(&AF)[1];
+			case Operand::D: return reinterpret_cast<uint8_t&>(BC);
+			case Operand::E: return reinterpret_cast<uint8_t&>(DE);
+			case Operand::C: return reinterpret_cast<uint8_t*>(&DE)[1];
+			case Operand::H: return reinterpret_cast<uint8_t&>(DE);
+			case Operand::L: return reinterpret_cast<uint8_t*>(&HL)[1];
+			}
 		}
 	}
 }
