@@ -30,7 +30,7 @@ uint16_t Cpu::getImm16()
 	uint8_t high = mBus.read(PC++);
 
 	uint16_t val = 0 | (low) | (high << 8);
-	std::print("getImm16() -> {}\n", val);
+	//std::print("getImm16() -> {}\n", val);
 	return val;
 }
 
@@ -206,7 +206,7 @@ void Cpu::tick()
 	Instruction instr = decode(getNextByte());
 	if (instr.type != InstructionType::NOP)
 	{
-		std::print("0x{:x} -> {}\n", savedPC, instr);
+		//std::print("0x{:x} -> {}\n", savedPC, instr);
 	}
 
 	execute(instr);
