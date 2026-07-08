@@ -606,6 +606,36 @@ void Executor::ADD(const Instruction& instr)
 	throw std::runtime_error("Invalid ADD Instruction");
 }
 
+void Executor::ADC(const Instruction& instr)
+{
+	uint8_t carry = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+	uint8_t addend{};
+	if (instr.src == Operand::Imm8)
+	{
+		addend = mCpu.getImm8();
+	}
+	else if (instr.src == Operand::HLMem)
+	{
+		addend = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else if (operandIsR8(instr.src)) 
+	{
+		addend = mCpu.getSmallRegister(instr.src);
+	}
+	else 
+	{
+		throw std::runtime_error("Invalid ADC Instruction");
+	}
+
+	uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+	uint16_t result = a + addend + carry;
+	mCpu.setFlag(FlagCond::Z, (result & 0xFF) == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, ((a & 0x0F) + (addend & 0x0F) + carry) > 0x0F);
+	mCpu.setFlag(FlagCond::C, result > 0xFF);
+	mCpu.getSmallRegister(SmallRegister::A) = static_cast<uint8_t>(result);
+}
+
 void Executor::SUB(const Instruction& instr)
 {
 	// SUB a, imm8
@@ -765,6 +795,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::AND: AND(instr); return;
 	case InstructionType::CP: CP(instr); return;
 	case InstructionType::ADD: ADD(instr); return;
+	case InstructionType::ADC: ADC(instr); return;
 	case InstructionType::SUB: SUB(instr); return;
 	case InstructionType::SRL: SRL(instr); return;
 	case InstructionType::SLA: SLA(instr); return;
