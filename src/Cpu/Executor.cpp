@@ -228,6 +228,18 @@ void Executor::ldh(const Instruction& instr)
 	throw std::runtime_error("Invalid LDH Instruction");
 }
 
+void Executor::di(const Instruction& instr)
+{
+	mCpu.IME = false;
+	return;
+}
+
+void Executor::ei(const Instruction& instr)
+{
+	// todo: add a one-instruction delay to this instruction
+	mCpu.IME = true;
+	return;
+}
 
 void Executor::execute(const Instruction& instr)
 {
@@ -239,6 +251,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::CALL: call(instr); return;
 	case InstructionType::JP: jp(instr); return;
 	case InstructionType::JR: jr(instr); return;
+	case InstructionType::EI: ei(instr); return;
+	case InstructionType::DI: di(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

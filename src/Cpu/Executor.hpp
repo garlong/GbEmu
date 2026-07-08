@@ -16,4 +16,6 @@ private:
 	void jp(const Instruction& instr);
 	void jr(const Instruction& instr);
 	void ldh(const Instruction& instr);
+	void di(const Instruction& instr);
+	void ei(const Instruction& instr);
 };

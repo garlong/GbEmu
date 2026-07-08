@@ -19,6 +19,7 @@ private:
 	uint16_t HL{};
 	uint16_t SP{};
 	uint16_t PC{0x100};
+	bool IME{};
 
 	uint8_t& getSmallRegister(std::variant<SmallRegister, Operand> reg);
 	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);
