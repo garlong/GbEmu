@@ -701,6 +701,37 @@ void Executor::SLA(const Instruction& instr)
 	return;
 }
 
+void Executor::RR(const Instruction& instr)
+{
+	// RR r8
+	if (!operandIsR8(instr.dst)) { throw std::runtime_error("Invalid RR Instruction"); }
+
+	uint8_t val = (instr.dst == Operand::HLMem) ?
+		mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL)) :
+		mCpu.getSmallRegister(instr.dst);
+
+	uint8_t oldCarry = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+	uint8_t oldBit0 = val & 0b1;
+	uint8_t res = val >> 1;
+	res |= (oldCarry << 7);
+
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, oldBit0);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+
+	return;
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -726,6 +757,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::SUB: SUB(instr); return;
 	case InstructionType::SRL: SRL(instr); return;
 	case InstructionType::SLA: SLA(instr); return;
+	case InstructionType::RR: RR(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }
