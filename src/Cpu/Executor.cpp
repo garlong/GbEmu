@@ -129,7 +129,7 @@ void Executor::call(const Instruction& instr)
 		// Push the return address onto the stack then jump into the address pointed by n16
 		uint16_t address = mCpu.getImm16();
 		mCpu.saveReturnAdddress();
-		mCpu.getBigRegister(Operand::PC) = mCpu.getImm16();
+		mCpu.getBigRegister(BigRegister::PC) = mCpu.getImm16();
 		return;
 	}
 	else
@@ -139,7 +139,7 @@ void Executor::call(const Instruction& instr)
 		if (mCpu.checkCond(instr.src))
 		{
 			mCpu.saveReturnAdddress();
-			mCpu.getBigRegister(Operand::PC) = mCpu.getImm16();
+			mCpu.getBigRegister(BigRegister::PC) = mCpu.getImm16();
 		}
 		return;
 	}
@@ -147,7 +147,7 @@ void Executor::call(const Instruction& instr)
 
 void Executor::jp(const Instruction& instr)
 {
-	std::print("{}\n", instr);
+	//std::print("{}\n", instr);
 
 	switch (instr.src)
 	{
@@ -171,6 +171,22 @@ void Executor::jp(const Instruction& instr)
 
 void Executor::jr(const Instruction& instr)
 {
+	int8_t address = static_cast<int8_t>(mCpu.getImm8());
+	// JR Imm8
+	if (instr.dst == Operand::Imm8 && instr.src == Operand::None)
+	{
+		mCpu.getBigRegister(BigRegister::PC) += address;
+		return;
+	}
+	else
+	{
+		// JR cc, Imm8
+		if (mCpu.checkCond(instr.src))
+		{
+			mCpu.getBigRegister(BigRegister::PC) += address;
+		}
+		return;
+	}
 }
 
 void Executor::execute(const Instruction& instr)
