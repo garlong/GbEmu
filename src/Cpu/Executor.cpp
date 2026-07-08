@@ -732,6 +732,16 @@ void Executor::RR(const Instruction& instr)
 	return;
 }
 
+void Executor::RRA(const Instruction& instr)
+{
+	// RRA
+	if (instr.dst != Operand::A) { throw std::runtime_error("Invalid RRA Instruction"); }
+	RR(Instruction{ .type = InstructionType::RRA, .src = Operand::None, .dst = Operand::A, .cycles = 1, .bytes = 1, });
+	mCpu.setFlag(FlagCond::Z, 0);
+
+	return;
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -758,6 +768,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::SRL: SRL(instr); return;
 	case InstructionType::SLA: SLA(instr); return;
 	case InstructionType::RR: RR(instr); return;
+	case InstructionType::RRA: RRA(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

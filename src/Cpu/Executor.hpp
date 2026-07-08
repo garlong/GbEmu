@@ -32,4 +32,5 @@ private:
 	void SRL(const Instruction& instr);
 	void SLA(const Instruction& instr);
 	void RR(const Instruction& instr);
+	void RRA(const Instruction& instr);
 };
