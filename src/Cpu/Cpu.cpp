@@ -19,14 +19,19 @@ void Cpu::execute(const Instruction& instr)
 
 uint8_t Cpu::getImm8()
 {
-	return mBus.read(PC++);
+	uint8_t val = mBus.read(PC++);
+	std::print("getImm8() -> {}\n", val);
+	return val;
 }
 
 uint16_t Cpu::getImm16()
 {
 	uint8_t low = mBus.read(PC++);
 	uint8_t high = mBus.read(PC++);
-	return 0 | (low) | (high << 8);
+
+	uint16_t val = 0 | (low) | (high << 8);
+	std::print("getImm16() -> {}\n", val);
+	return val;
 }
 
 uint8_t& Cpu::getSmallRegister(std::variant<SmallRegister, Operand> reg)
@@ -198,4 +203,5 @@ void Cpu::tick()
 	std::print("0x{:x} -> {}\n", savedPC, instr);
 
 	execute(instr);
+
 }

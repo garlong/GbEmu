@@ -125,7 +125,7 @@ void Executor::call(const Instruction& instr)
 		// Push the return address onto the stack then jump into the address pointed by n16
 		uint16_t address = mCpu.getImm16();
 		mCpu.saveReturnAdddress();
-		mCpu.getBigRegister(BigRegister::PC) = mCpu.getImm16();
+		mCpu.getBigRegister(BigRegister::PC) = address;
 		return;
 	}
 	else
@@ -135,7 +135,7 @@ void Executor::call(const Instruction& instr)
 		if (mCpu.checkCond(instr.src))
 		{
 			mCpu.saveReturnAdddress();
-			mCpu.getBigRegister(BigRegister::PC) = mCpu.getImm16();
+			mCpu.getBigRegister(BigRegister::PC) = address;
 		}
 		return;
 	}
