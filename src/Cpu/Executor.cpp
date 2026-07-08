@@ -607,7 +607,48 @@ void Executor::ADD(const Instruction& instr)
 
 void Executor::SUB(const Instruction& instr)
 {
+	// SUB a, imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t imm8 = mCpu.getImm8();
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		uint8_t result = mCpu.getSmallRegister(SmallRegister::A) - imm8;
+		mCpu.setFlag(FlagCond::Z, result == 0);
+		mCpu.setFlag(FlagCond::N, 1);
+		mCpu.setFlag(FlagCond::H, (imm8 & 0xF) > (a & 0xF));
+		mCpu.setFlag(FlagCond::C, imm8 > a);
+		mCpu.getSmallRegister(SmallRegister::A) = result;
+		return;
+	}
+
+	// SUB a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t r8{};
+		if (instr.src == Operand::HLMem)
+		{
+			r8 = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			r8 = mCpu.getSmallRegister(instr.src);
+		}
+
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		uint8_t result = mCpu.getSmallRegister(SmallRegister::A) - r8;
+		mCpu.setFlag(FlagCond::Z, result == 0);
+		mCpu.setFlag(FlagCond::N, 1);
+		mCpu.setFlag(FlagCond::H, (r8 & 0xF) > (a & 0xF));
+		mCpu.setFlag(FlagCond::C, r8 > a);
+		mCpu.getSmallRegister(SmallRegister::A) = result;
+		return;
+	}
+
 	throw std::runtime_error("Invalid SUB Instruction");
+}
+
+void Executor::SRL(const Instruction& instr)
+{
 }
 
 void Executor::execute(const Instruction& instr)
@@ -633,6 +674,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::CP: CP(instr); return;
 	case InstructionType::ADD: ADD(instr); return;
 	case InstructionType::SUB: SUB(instr); return;
+	case InstructionType::SRL: SRL(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

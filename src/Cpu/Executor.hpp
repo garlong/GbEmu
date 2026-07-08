@@ -29,4 +29,5 @@ private:
 	void CP(const Instruction& instr);
 	void ADD(const Instruction& instr);
 	void SUB(const Instruction& instr);
+	void SRL(const Instruction& instr);
 };
