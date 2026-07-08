@@ -114,11 +114,7 @@ void Executor::ld(const Instruction& instr)
 		return;
 	}
 
-	throw std::runtime_error("invalid ld instruction");
-}
-
-void Executor::ldh(const Instruction& instr)
-{
+	throw std::runtime_error("Invalid LD Instruction");
 }
 
 void Executor::call(const Instruction& instr)
@@ -143,6 +139,8 @@ void Executor::call(const Instruction& instr)
 		}
 		return;
 	}
+
+	throw std::runtime_error("Invalid CALL Instruction");
 }
 
 void Executor::jp(const Instruction& instr)
@@ -167,6 +165,8 @@ void Executor::jp(const Instruction& instr)
 		}
 		return;
 	}
+
+	throw std::runtime_error("Invalid JP Instruction");
 }
 
 void Executor::jr(const Instruction& instr)
@@ -187,7 +187,47 @@ void Executor::jr(const Instruction& instr)
 		}
 		return;
 	}
+
+	throw std::runtime_error("Invalid JR Instruction");
 }
+
+void Executor::ldh(const Instruction& instr)
+{
+	// ldh a, [Imm8] 
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint16_t address = 0xFF00 + mCpu.getImm8();
+		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(address);
+		return;
+	}
+
+	// ldh [Imm8], a
+	if (instr.dst == Operand::Imm8 && instr.src == Operand::A)
+	{
+		mCpu.mBus.write(0xFF00 + mCpu.getImm8(), mCpu.getSmallRegister(SmallRegister::A));
+		return;
+	}
+
+	// ldh a, [c]
+	if (instr.dst == Operand::A && instr.src == Operand::C)
+	{
+		// Copy byte at 0xFF00 + C into A
+		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getSmallRegister(SmallRegister::C) + 0xFF00);
+		return;
+	}
+
+	// ldh [c], a
+	if (instr.dst == Operand::C && instr.src == Operand::A)
+	{
+		// Copy into 0xFF00 + C the value of A
+		uint16_t address = mCpu.getSmallRegister(SmallRegister::C) + 0xFF00;
+		mCpu.mBus.write(address, mCpu.getSmallRegister(SmallRegister::A));
+		return;
+	}
+
+	throw std::runtime_error("Invalid LDH Instruction");
+}
+
 
 void Executor::execute(const Instruction& instr)
 {
