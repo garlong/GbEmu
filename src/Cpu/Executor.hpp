@@ -34,4 +34,8 @@ private:
 	void SLA(const Instruction& instr);
 	void RR(const Instruction& instr);
 	void RRA(const Instruction& instr);
+	void SWAP(const Instruction& instr);
+	void RLCA(const Instruction& instr);
+	void STOP(const Instruction& instr);
+	void SBC(const Instruction& instr);
 };

@@ -32,7 +32,14 @@ void Executor::LD(const Instruction& instr)
 	// ld r8, imm8
 	if (operandIsR8(instr.dst) && instr.src == Operand::Imm8)
 	{
-		mCpu.getSmallRegister(instr.dst) = mCpu.getImm8();
+		if (instr.dst == Operand::HLMem)
+		{
+			mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), mCpu.getImm8());
+		}
+		else
+		{
+			mCpu.getSmallRegister(instr.dst) = mCpu.getImm8();
+		}
 		return;
 	}
 
@@ -773,6 +780,81 @@ void Executor::RRA(const Instruction& instr)
 	return;
 }
 
+void Executor::SWAP(const Instruction& instr)
+{
+	if (!operandIsR8(instr.dst)) { throw std::runtime_error("Invalid SWAP Instruction"); }
+	
+	uint8_t val = instr.dst == Operand::HLMem ?
+		mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL)) :
+		mCpu.getSmallRegister(instr.dst);
+
+	uint8_t low = val & 0xF;
+	uint8_t high = (val >> 4) & 0xF;
+	uint8_t res = (low << 4) | high;
+
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, 0);
+
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+}
+
+void Executor::RLCA(const Instruction& instr)
+{
+	uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+	uint8_t bit7 = ((a >> 7) & 0b1);
+	mCpu.setFlag(FlagCond::Z, 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, bit7 != 0);
+	mCpu.getSmallRegister(SmallRegister::A) = (a << 1) | bit7;
+}
+
+void Executor::STOP(const Instruction& instr)
+{
+	// for now just increment pc
+	mCpu.getNextByte();
+}
+
+void Executor::SBC(const Instruction& instr)
+{
+	uint8_t carry = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+	uint8_t subend{};
+	if (instr.src == Operand::Imm8)
+	{
+		subend = mCpu.getImm8();
+	}
+	else if (instr.src == Operand::HLMem)
+	{
+		subend = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else if (operandIsR8(instr.src))
+	{
+		subend = mCpu.getSmallRegister(instr.src);
+	}
+	else
+	{
+		throw std::runtime_error("Invalid SUBC Instruction");
+	}
+
+	uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+	uint16_t result = a - subend - carry;
+	mCpu.setFlag(FlagCond::Z, (result & 0xFF) == 0);
+	mCpu.setFlag(FlagCond::N, 1);
+	mCpu.setFlag(FlagCond::H, ((a & 0x0F) - (subend & 0x0F) - carry) < 0x0F);
+	mCpu.setFlag(FlagCond::C, (subend + carry) > a);
+	mCpu.getSmallRegister(SmallRegister::A) = static_cast<uint8_t>(result);
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -801,6 +883,10 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::SLA: SLA(instr); return;
 	case InstructionType::RR: RR(instr); return;
 	case InstructionType::RRA: RRA(instr); return;
+	case InstructionType::SWAP: SWAP(instr); return;
+	case InstructionType::RLCA: RLCA(instr); return;
+	case InstructionType::STOP: STOP(instr); return;
+	case InstructionType::SBC: SBC(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }
