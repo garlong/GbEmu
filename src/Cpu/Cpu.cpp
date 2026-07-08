@@ -97,6 +97,8 @@ uint8_t& Cpu::getSmallRegister(std::variant<SmallRegister, Operand> reg)
 			}
 		}
 	}
+
+	throw std::runtime_error("Invalid input into getSmallRegister");
 }
 
 uint16_t& Cpu::getBigRegister(std::variant<BigRegister, Operand> reg)
@@ -134,6 +136,8 @@ uint16_t& Cpu::getBigRegister(std::variant<BigRegister, Operand> reg)
 		case Operand::PC: return PC;
 		}
 	}
+
+	throw std::runtime_error("Invalid input into getBigRegister");
 }
 
 bool Cpu::checkCond(std::variant<FlagCond, Operand> cond)

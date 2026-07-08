@@ -537,7 +537,71 @@ void Executor::CP(const Instruction& instr)
 }
 
 void Executor::ADD(const Instruction& instr)
-{
+{	
+	// ADD sp, imm8
+	if (instr.dst == Operand::SP && instr.src == Operand::Imm8 )
+	{
+		uint8_t imm8 = mCpu.getImm8();
+		uint16_t sp = mCpu.getBigRegister(BigRegister::SP);
+
+		mCpu.setFlag(FlagCond::Z, 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, ((sp & 0x0F) + (imm8 & 0x0F)) > 0x0F);
+		mCpu.setFlag(FlagCond::C, ((sp & 0xFF) + imm8) > 0xFF);
+		mCpu.getBigRegister(BigRegister::SP) += static_cast<int8_t>(imm8);
+		return;
+	}
+
+	// ADD a, imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t imm8 = mCpu.getImm8();
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		uint8_t result = mCpu.getSmallRegister(SmallRegister::A) + imm8;
+		mCpu.setFlag(FlagCond::Z, result == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, ((a & 0x0F) + (imm8 & 0x0F)) > 0x0F);
+		mCpu.setFlag(FlagCond::C, ((a & 0xFF) + imm8) > 0xFF);
+		mCpu.getSmallRegister(SmallRegister::A) = result;
+		return;
+	}
+
+	// ADD a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t addend{};
+		if (instr.src == Operand::HLMem)
+		{
+			addend = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			addend = mCpu.getSmallRegister(instr.src);
+		}
+
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		uint8_t result = mCpu.getSmallRegister(SmallRegister::A) + addend;
+		mCpu.setFlag(FlagCond::Z, result == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, ((a & 0x0F) + (addend & 0x0F)) > 0x0F);
+		mCpu.setFlag(FlagCond::C, ((a & 0xFF) + addend) > 0xFF);
+		mCpu.getSmallRegister(SmallRegister::A) = result;
+		return;
+	}
+
+	// ADD hl, r16
+	if (instr.dst == Operand::HL && operandIsR16(instr.src))
+	{
+		uint16_t r16 = mCpu.getBigRegister(instr.src);
+		uint16_t hl = mCpu.getBigRegister(BigRegister::HL);
+
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, ((hl & 0xFFF) + (r16 & 0xFFF)) > 0xFFF);
+		mCpu.setFlag(FlagCond::C, ((hl & 0xFFFF) + (r16 & 0xFFFF)) > 0xFFFF);
+		mCpu.getBigRegister(BigRegister::HL) += r16;
+		return;
+	}
+
 	throw std::runtime_error("Invalid ADD Instruction");
 }
 
