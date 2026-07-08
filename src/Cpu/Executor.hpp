@@ -20,4 +20,5 @@ private:
 	void ei(const Instruction& instr);
 	void inc(const Instruction& instr);
 	void dec(const Instruction& instr);
+	void ret(const Instruction& instr);
 };

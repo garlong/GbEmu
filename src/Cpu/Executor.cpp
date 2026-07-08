@@ -336,6 +336,23 @@ void Executor::dec(const Instruction& instr)
 	throw std::runtime_error("Invalid DEC Instruction");
 }
 
+void Executor::ret(const Instruction& instr)
+{
+	if (instr.src != Operand::None)
+	{
+		if (!mCpu.checkCond(instr.src))
+		{
+			return;
+		}
+	}
+	uint8_t low = mCpu.mBus.read(mCpu.SP++);
+	uint8_t high = mCpu.mBus.read(mCpu.SP++);
+
+	uint16_t returnAddress = (high << 8) | low;
+	mCpu.PC = returnAddress;
+	return;
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -350,6 +367,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::DI: di(instr); return;
 	case InstructionType::INC: inc(instr); return;
 	case InstructionType::DEC: dec(instr); return;
+	case InstructionType::RET: ret(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

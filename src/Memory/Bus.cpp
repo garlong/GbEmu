@@ -9,4 +9,5 @@ std::uint8_t Bus::read(std::uint16_t addr)
 void Bus::write(std::uint16_t addr, std::uint8_t byte)
 {
 	mMmu.mMemory.at(addr) = byte;
+
 }
