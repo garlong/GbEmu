@@ -241,6 +241,92 @@ void Executor::ei(const Instruction& instr)
 	return;
 }
 
+void Executor::inc(const Instruction& instr)
+{
+	// INC r16
+	if (operandIsR16(instr.dst))
+	{
+		mCpu.getBigRegister(instr.dst) += 1;
+		return;
+	}
+
+	// INC r8
+	if (operandIsR8(instr.dst))
+	{
+		uint16_t address{};
+		uint8_t val{};
+
+		if (instr.dst == Operand::HLMem)
+		{
+			address = mCpu.getBigRegister(BigRegister::HL);
+			val = mCpu.mBus.read(address);
+		}
+		else
+		{
+			val = mCpu.getSmallRegister(instr.dst);
+		}
+
+		uint8_t res = val + 1;
+		mCpu.setFlag(FlagCond::Z, res == 0);
+		mCpu.setFlag(FlagCond::N, false);
+		mCpu.setFlag(FlagCond::H, (val & 0x0F) == 0x0F);
+
+		if (instr.dst == Operand::HLMem) {
+			mCpu.mBus.write(address, res);
+		}
+		else {
+			mCpu.getSmallRegister(instr.dst) = res;
+		}
+
+		return;
+	}
+
+	throw std::runtime_error("Invalid INC Instruction");
+}
+
+void Executor::dec(const Instruction& instr)
+{
+	// DEC r16
+	if (operandIsR16(instr.dst))
+	{
+		mCpu.getBigRegister(instr.dst) -= 1;
+		return;
+	}
+
+	// DEC r8
+	if (operandIsR8(instr.dst))
+	{
+		uint16_t address{};
+		uint8_t val{};
+		
+		if (instr.dst == Operand::HLMem)
+		{
+			address = mCpu.getBigRegister(BigRegister::HL);
+			val = mCpu.mBus.read(address);
+		}
+		else 
+		{
+			val = mCpu.getSmallRegister(instr.dst);
+		}
+
+		uint8_t res = val - 1;
+		mCpu.setFlag(FlagCond::Z, res == 0);
+		mCpu.setFlag(FlagCond::N, true);
+		mCpu.setFlag(FlagCond::H, (val & 0x0F) == 0x00);
+
+		if (instr.dst == Operand::HLMem) {
+			mCpu.mBus.write(address, res);
+		}
+		else {
+			mCpu.getSmallRegister(instr.dst) = res;
+		}
+
+		return;
+	}
+
+	throw std::runtime_error("Invalid DEC Instruction");
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -253,6 +339,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::JR: jr(instr); return;
 	case InstructionType::EI: ei(instr); return;
 	case InstructionType::DI: di(instr); return;
+	case InstructionType::INC: inc(instr); return;
+	case InstructionType::DEC: dec(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

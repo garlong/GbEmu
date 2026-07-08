@@ -18,4 +18,6 @@ private:
 	void ldh(const Instruction& instr);
 	void di(const Instruction& instr);
 	void ei(const Instruction& instr);
+	void inc(const Instruction& instr);
+	void dec(const Instruction& instr);
 };
