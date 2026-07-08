@@ -5,6 +5,6 @@
 int main()
 {
 	Console console{};
-	console.loadRom("./res/cpu_instrs.gb");
+	console.loadRom("./res/04-op r,imm.gb");
 	console.run();
 }

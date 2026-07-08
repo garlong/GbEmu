@@ -13,15 +13,9 @@ void Bus::write(std::uint16_t addr, std::uint8_t byte)
 
     // Blaarg tests will output test result to serial port
     if (addr == 0xFF02 && byte == 0x81) {
+        std::fflush(stdout);
         char c = static_cast<char>(mMmu.mMemory.at(0xFF01));
-        if (c == ' ')
-        {
-            std::print("\n");
-        }
-        else
-        {
-            std::print("{}", c);
-        }
+        std::print("{}", c);
         std::fflush(stdout);
     }
 }

@@ -374,12 +374,16 @@ void Executor::PUSH(const Instruction& instr)
 
 void Executor::POP(const Instruction& instr)
 {
+
 	uint8_t lowVal = mCpu.mBus.read(mCpu.SP++);
 	uint8_t highVal = mCpu.mBus.read(mCpu.SP++);
 	uint16_t val = (highVal << 8) | lowVal;
-
 	mCpu.getBigRegister(instr.dst) = val;
 
+	if (instr.dst == Operand::AFStk)
+	{
+		mCpu.getSmallRegister(SmallRegister::FLAG) &= 0xF0;
+	}
 }
 
 void Executor::OR(const Instruction& instr)
@@ -855,6 +859,41 @@ void Executor::SBC(const Instruction& instr)
 	mCpu.getSmallRegister(SmallRegister::A) = static_cast<uint8_t>(result);
 }
 
+void Executor::DAA(const Instruction& instr)
+{
+	uint16_t adjustment{};
+	uint16_t res{};
+	auto a = mCpu.getSmallRegister(SmallRegister::A);
+
+	if (mCpu.checkCond(FlagCond::N))
+	{
+		if (mCpu.checkCond(FlagCond::H)) { adjustment += 0x6; }
+		if (mCpu.checkCond(FlagCond::C)) { adjustment += 0x60; }
+		res = a - adjustment;
+	}
+	else 
+	{
+		if (mCpu.checkCond(FlagCond::H) || (a & 0xF) > 0x9) { adjustment += 0x6; }
+		if (mCpu.checkCond(FlagCond::C) || (a > 0x99))
+		{ 
+			adjustment += 0x60; 
+			mCpu.setFlag(FlagCond::C, 1);
+		}
+		res = a + adjustment;
+	}
+	mCpu.getSmallRegister(SmallRegister::A) = res;
+
+	mCpu.setFlag(FlagCond::Z, mCpu.getSmallRegister(SmallRegister::A) == 0);
+	mCpu.setFlag(FlagCond::H, 0);
+}
+
+void Executor::CPL(const Instruction& instr)
+{
+	// todo: implement
+	mCpu.setFlag(FlagCond::N, 1);
+	mCpu.setFlag(FlagCond::H, 1);
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -887,6 +926,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::RLCA: RLCA(instr); return;
 	case InstructionType::STOP: STOP(instr); return;
 	case InstructionType::SBC: SBC(instr); return;
+	case InstructionType::DAA: DAA(instr); return;
+	case InstructionType::CPL: CPL(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

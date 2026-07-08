@@ -204,7 +204,8 @@ void Cpu::tick()
 {
 	auto savedPC = PC;
 	Instruction instr = decode(getNextByte());
-	if (instr.type != InstructionType::NOP)
+	if (instr.type != InstructionType::NOP
+		&& instr.type == InstructionType::POP)
 	{
 		//std::print("0x{:x} -> {}\n", savedPC, instr);
 	}

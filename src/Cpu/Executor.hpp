@@ -38,4 +38,6 @@ private:
 	void RLCA(const Instruction& instr);
 	void STOP(const Instruction& instr);
 	void SBC(const Instruction& instr);
+	void DAA(const Instruction& instr);
+	void CPL(const Instruction& instr);
 };
