@@ -20,7 +20,7 @@ void Cpu::execute(const Instruction& instr)
 uint8_t Cpu::getImm8()
 {
 	uint8_t val = mBus.read(PC++);
-	std::print("getImm8() -> {}\n", val);
+	//std::print("getImm8() -> {}\n", val);
 	return val;
 }
 
@@ -30,7 +30,7 @@ uint16_t Cpu::getImm16()
 	uint8_t high = mBus.read(PC++);
 
 	uint16_t val = 0 | (low) | (high << 8);
-	std::print("getImm16() -> {}\n", val);
+	//std::print("getImm16() -> {}\n", val);
 	return val;
 }
 
@@ -153,9 +153,9 @@ bool Cpu::checkCond(std::variant<FlagCond, Operand> cond)
 		switch (std::get<Operand>(cond))
 		{
 		case Operand::Z: return flagReg >> 7 & 0b1;
-		case Operand::NZ: return !flagReg >> 7 & 0b1;
+		case Operand::NZ: return !(flagReg >> 7 & 0b1);
 		case Operand::C: return flagReg >> 4 & 0b1;
-		case Operand::NC: return !flagReg >> 4 & 0b1;
+		case Operand::NC: return !(flagReg >> 4 & 0b1);
 		default: throw std::runtime_error("Invalid Arugment for Cpu::checkCond");
 		}
 	}

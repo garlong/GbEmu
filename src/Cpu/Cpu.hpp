@@ -13,13 +13,13 @@ public:
 	Cpu(Bus& bus) : mBus{ bus }, mDecoder{ *this }, mExecutor{ *this } {}
 	void tick();
 private:
-	uint16_t AF{};
-	uint16_t BC{};
-	uint16_t DE{};
-	uint16_t HL{};
-	uint16_t SP{};
-	uint16_t PC{0x100};
-	bool IME{};
+	uint16_t AF{ 0x01B0 };
+	uint16_t BC{ 0x0013 };
+	uint16_t DE{ 0x00D8 };
+	uint16_t HL{ 0x014D };
+	uint16_t SP{ 0xFFFE };
+	uint16_t PC{ 0x0100 };
+	bool IME{ false };
 
 	uint8_t& getSmallRegister(std::variant<SmallRegister, Operand> reg);
 	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);

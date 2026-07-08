@@ -81,6 +81,15 @@ void Executor::ld(const Instruction& instr)
 	if (instr.dst == Operand::A && operandIsR16Mem(instr.src))
 	{
 		mCpu.getSmallRegister(SmallRegister::A) = mCpu.mBus.read(mCpu.getBigRegister(instr.src));
+
+		if (instr.src == Operand::HLMinus)
+		{
+			mCpu.getBigRegister(BigRegister::HL) -= 1;
+		}
+		else if (instr.src == Operand::HLPlus)
+		{
+			mCpu.getBigRegister(BigRegister::HL) += 1;
+		}
 		return;
 	}
 
