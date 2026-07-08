@@ -353,6 +353,27 @@ void Executor::ret(const Instruction& instr)
 	return;
 }
 
+void Executor::push(const Instruction& instr)
+{
+	uint16_t val = mCpu.getBigRegister(instr.src);
+	uint8_t lowVal = val & 0xFF;
+	uint8_t highVal = val >> 8 & 0xFF;
+
+	auto& SP = mCpu.getBigRegister(BigRegister::SP);
+	mCpu.mBus.write(--SP, highVal);
+	mCpu.mBus.write(--SP, lowVal);
+}
+
+void Executor::pop(const Instruction& instr)
+{
+	uint8_t lowVal = mCpu.mBus.read(mCpu.SP++);
+	uint8_t highVal = mCpu.mBus.read(mCpu.SP++);
+	uint16_t val = (highVal << 8) | lowVal;
+
+	mCpu.getBigRegister(instr.dst) = val;
+
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -368,6 +389,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::INC: inc(instr); return;
 	case InstructionType::DEC: dec(instr); return;
 	case InstructionType::RET: ret(instr); return;
+	case InstructionType::PUSH: push(instr); return;
+	case InstructionType::POP: pop(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

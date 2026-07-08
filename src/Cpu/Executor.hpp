@@ -21,4 +21,6 @@ private:
 	void inc(const Instruction& instr);
 	void dec(const Instruction& instr);
 	void ret(const Instruction& instr);
+	void push(const Instruction& instr);
+	void pop(const Instruction& instr);
 };
