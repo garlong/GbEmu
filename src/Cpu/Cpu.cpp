@@ -30,7 +30,7 @@ uint16_t Cpu::getImm16()
 	uint8_t high = mBus.read(PC++);
 
 	uint16_t val = 0 | (low) | (high << 8);
-	//std::print("getImm16() -> {}\n", val);
+	std::print("getImm16() -> {}\n", val);
 	return val;
 }
 
@@ -80,7 +80,7 @@ uint8_t& Cpu::getSmallRegister(std::variant<SmallRegister, Operand> reg)
 			case Operand::D: return reinterpret_cast<uint8_t*>(&DE)[1];
 			case Operand::E: return reinterpret_cast<uint8_t&>(DE);
 			case Operand::H: return reinterpret_cast<uint8_t*>(&HL)[1];
-			case Operand::L: return reinterpret_cast<uint8_t&>(DE);
+			case Operand::L: return reinterpret_cast<uint8_t&>(HL);
 			}
 		}
 		else
@@ -200,12 +200,14 @@ void Cpu::saveReturnAdddress()
 
 }
 
-// FDE cycle
 void Cpu::tick()
 {
 	auto savedPC = PC;
 	Instruction instr = decode(getNextByte());
-	//std::print("0x{:x} -> {}\n", savedPC, instr);
+	if (instr.type != InstructionType::NOP)
+	{
+		std::print("0x{:x} -> {}\n", savedPC, instr);
+	}
 
 	execute(instr);
 

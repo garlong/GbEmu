@@ -149,6 +149,7 @@ struct std::formatter<Operand> : std::formatter<std::string_view> {
         case Operand::PC:      name = "PC"; break;
         case Operand::Imm8:    name = "Imm8"; break;
         case Operand::Imm16:   name = "Imm16"; break;
+        case Operand::Imm16Mem:   name = "Imm16Mem"; break;
         case Operand::B3:      name = "B3"; break;
         case Operand::TGT3:    name = "TGT3"; break;
         case Operand::NZ:      name = "NZ"; break;

@@ -181,6 +181,7 @@ void Executor::JP(const Instruction& instr)
 void Executor::JR(const Instruction& instr)
 {
 	int8_t address = static_cast<int8_t>(mCpu.getImm8());
+
 	// JR Imm8
 	if (instr.dst == Operand::Imm8 && instr.src == Operand::None)
 	{
