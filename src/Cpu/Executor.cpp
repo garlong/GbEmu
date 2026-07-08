@@ -3,7 +3,7 @@
 #include <stdexcept>
 #include <print>
 
-void Executor::ld(const Instruction& instr)
+void Executor::LD(const Instruction& instr)
 {
 	// ld r8, r8
 	if (operandIsR8(instr.dst) && operandIsR8(instr.src))
@@ -126,7 +126,7 @@ void Executor::ld(const Instruction& instr)
 	throw std::runtime_error("Invalid LD Instruction");
 }
 
-void Executor::call(const Instruction& instr)
+void Executor::CALL(const Instruction& instr)
 {
 	// CALL n16
 	if (instr.dst == Operand::Imm16 && instr.src == Operand::None)
@@ -152,7 +152,7 @@ void Executor::call(const Instruction& instr)
 	throw std::runtime_error("Invalid CALL Instruction");
 }
 
-void Executor::jp(const Instruction& instr)
+void Executor::JP(const Instruction& instr)
 {
 	//std::print("{}\n", instr);
 
@@ -178,7 +178,7 @@ void Executor::jp(const Instruction& instr)
 	throw std::runtime_error("Invalid JP Instruction");
 }
 
-void Executor::jr(const Instruction& instr)
+void Executor::JR(const Instruction& instr)
 {
 	int8_t address = static_cast<int8_t>(mCpu.getImm8());
 	// JR Imm8
@@ -200,7 +200,7 @@ void Executor::jr(const Instruction& instr)
 	throw std::runtime_error("Invalid JR Instruction");
 }
 
-void Executor::ldh(const Instruction& instr)
+void Executor::LDH(const Instruction& instr)
 {
 	// ldh a, [Imm8] 
 	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
@@ -237,20 +237,20 @@ void Executor::ldh(const Instruction& instr)
 	throw std::runtime_error("Invalid LDH Instruction");
 }
 
-void Executor::di(const Instruction& instr)
+void Executor::DI(const Instruction& instr)
 {
 	mCpu.IME = false;
 	return;
 }
 
-void Executor::ei(const Instruction& instr)
+void Executor::EI(const Instruction& instr)
 {
 	// todo: add a one-instruction delay to this instruction
 	mCpu.IME = true;
 	return;
 }
 
-void Executor::inc(const Instruction& instr)
+void Executor::INC(const Instruction& instr)
 {
 	// INC r16
 	if (operandIsR16(instr.dst))
@@ -293,7 +293,7 @@ void Executor::inc(const Instruction& instr)
 	throw std::runtime_error("Invalid INC Instruction");
 }
 
-void Executor::dec(const Instruction& instr)
+void Executor::DEC(const Instruction& instr)
 {
 	// DEC r16
 	if (operandIsR16(instr.dst))
@@ -336,7 +336,7 @@ void Executor::dec(const Instruction& instr)
 	throw std::runtime_error("Invalid DEC Instruction");
 }
 
-void Executor::ret(const Instruction& instr)
+void Executor::RET(const Instruction& instr)
 {
 	if (instr.src != Operand::None)
 	{
@@ -353,7 +353,7 @@ void Executor::ret(const Instruction& instr)
 	return;
 }
 
-void Executor::push(const Instruction& instr)
+void Executor::PUSH(const Instruction& instr)
 {
 	uint16_t val = mCpu.getBigRegister(instr.src);
 	uint8_t lowVal = val & 0xFF;
@@ -364,7 +364,7 @@ void Executor::push(const Instruction& instr)
 	mCpu.mBus.write(--SP, lowVal);
 }
 
-void Executor::pop(const Instruction& instr)
+void Executor::POP(const Instruction& instr)
 {
 	uint8_t lowVal = mCpu.mBus.read(mCpu.SP++);
 	uint8_t highVal = mCpu.mBus.read(mCpu.SP++);
@@ -374,23 +374,33 @@ void Executor::pop(const Instruction& instr)
 
 }
 
+void Executor::OR(const Instruction& instr)
+{
+}
+
+void Executor::AND(const Instruction& instr)
+{
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
 	{
 	case InstructionType::NOP: return;
-	case InstructionType::LD: ld(instr); return;
-	case InstructionType::LDH: ldh(instr); return;
-	case InstructionType::CALL: call(instr); return;
-	case InstructionType::JP: jp(instr); return;
-	case InstructionType::JR: jr(instr); return;
-	case InstructionType::EI: ei(instr); return;
-	case InstructionType::DI: di(instr); return;
-	case InstructionType::INC: inc(instr); return;
-	case InstructionType::DEC: dec(instr); return;
-	case InstructionType::RET: ret(instr); return;
-	case InstructionType::PUSH: push(instr); return;
-	case InstructionType::POP: pop(instr); return;
+	case InstructionType::LD: LD(instr); return;
+	case InstructionType::LDH: LDH(instr); return;
+	case InstructionType::CALL: CALL(instr); return;
+	case InstructionType::JP: JP(instr); return;
+	case InstructionType::JR: JR(instr); return;
+	case InstructionType::EI: EI(instr); return;
+	case InstructionType::DI: DI(instr); return;
+	case InstructionType::INC: INC(instr); return;
+	case InstructionType::DEC: DEC(instr); return;
+	case InstructionType::RET: RET(instr); return;
+	case InstructionType::PUSH: PUSH(instr); return;
+	case InstructionType::POP: POP(instr); return;
+	case InstructionType::OR: OR(instr); return;
+	case InstructionType::AND: AND(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

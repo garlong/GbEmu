@@ -11,16 +11,18 @@ public:
 private:
 	Cpu& mCpu;
 
-	void ld(const Instruction& instr);
-	void call(const Instruction& instr);
-	void jp(const Instruction& instr);
-	void jr(const Instruction& instr);
-	void ldh(const Instruction& instr);
-	void di(const Instruction& instr);
-	void ei(const Instruction& instr);
-	void inc(const Instruction& instr);
-	void dec(const Instruction& instr);
-	void ret(const Instruction& instr);
-	void push(const Instruction& instr);
-	void pop(const Instruction& instr);
+	void LD(const Instruction& instr);
+	void CALL(const Instruction& instr);
+	void JP(const Instruction& instr);
+	void JR(const Instruction& instr);
+	void LDH(const Instruction& instr);
+	void DI(const Instruction& instr);
+	void EI(const Instruction& instr);
+	void INC(const Instruction& instr);
+	void DEC(const Instruction& instr);
+	void RET(const Instruction& instr);
+	void PUSH(const Instruction& instr);
+	void POP(const Instruction& instr);
+	void OR(const Instruction& instr);
+	void AND(const Instruction& instr);
 };

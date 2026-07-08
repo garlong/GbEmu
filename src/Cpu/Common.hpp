@@ -159,6 +159,7 @@ struct std::formatter<Operand> : std::formatter<std::string_view> {
         case Operand::BCMem:   name = "BCMem"; break;
         case Operand::DEMem:   name = "DEMem"; break;
         case Operand::HLMem:   name = "HLMem"; break;
+        case Operand::HLStk:   name = "HlStk"; break;
         default:               name = "Unknown"; break;
         }
         return std::formatter<std::string_view>::format(name, ctx);

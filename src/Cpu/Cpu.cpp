@@ -126,6 +126,7 @@ uint16_t& Cpu::getBigRegister(std::variant<BigRegister, Operand> reg)
 		case Operand::DEStk: return DE;
 		case Operand::DEMem: return DE;
 		case Operand::HL: return HL;
+		case Operand::HLStk: return HL;
 		case Operand::HLMem: return HL;
 		case Operand::HLPlus: return HL;
 		case Operand::HLMinus: return HL;
