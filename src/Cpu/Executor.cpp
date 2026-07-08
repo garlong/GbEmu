@@ -649,6 +649,56 @@ void Executor::SUB(const Instruction& instr)
 
 void Executor::SRL(const Instruction& instr)
 {
+	// SRL r8
+	if (!operandIsR8(instr.dst)) { throw std::runtime_error("Invalid SRL Instruction"); }
+
+	uint8_t val = (instr.dst == Operand::HLMem) ?
+		mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL)) :
+		mCpu.getSmallRegister(instr.dst);
+
+	uint8_t res = val >> 1;
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, (val & 0b1) != 0);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+
+	return;
+}
+
+void Executor::SLA(const Instruction& instr)
+{
+	// SLA r8
+	if (!operandIsR8(instr.dst)) { throw std::runtime_error("Invalid SLA Instruction"); }
+
+	uint8_t val = (instr.dst == Operand::HLMem) ?
+		mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL)) :
+		mCpu.getSmallRegister(instr.dst);
+
+	uint8_t res = val << 1;
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, (val & 0x80) != 0);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+
+	return;
 }
 
 void Executor::execute(const Instruction& instr)
@@ -675,6 +725,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::ADD: ADD(instr); return;
 	case InstructionType::SUB: SUB(instr); return;
 	case InstructionType::SRL: SRL(instr); return;
+	case InstructionType::SLA: SLA(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

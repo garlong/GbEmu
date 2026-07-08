@@ -30,4 +30,5 @@ private:
 	void ADD(const Instruction& instr);
 	void SUB(const Instruction& instr);
 	void SRL(const Instruction& instr);
+	void SLA(const Instruction& instr);
 };
