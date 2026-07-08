@@ -27,4 +27,6 @@ private:
 	void XOR(const Instruction& instr);
 	void AND(const Instruction& instr);
 	void CP(const Instruction& instr);
+	void ADD(const Instruction& instr);
+	void SUB(const Instruction& instr);
 };

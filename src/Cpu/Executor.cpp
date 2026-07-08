@@ -533,7 +533,17 @@ void Executor::CP(const Instruction& instr)
 		return;
 	}
 
-	throw std::runtime_error("Invalid AND Instruction");
+	throw std::runtime_error("Invalid CP Instruction");
+}
+
+void Executor::ADD(const Instruction& instr)
+{
+	throw std::runtime_error("Invalid ADD Instruction");
+}
+
+void Executor::SUB(const Instruction& instr)
+{
+	throw std::runtime_error("Invalid SUB Instruction");
 }
 
 void Executor::execute(const Instruction& instr)
@@ -557,6 +567,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::XOR: XOR(instr); return;
 	case InstructionType::AND: AND(instr); return;
 	case InstructionType::CP: CP(instr); return;
+	case InstructionType::ADD: ADD(instr); return;
+	case InstructionType::SUB: SUB(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }
