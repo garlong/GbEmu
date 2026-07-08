@@ -24,5 +24,7 @@ private:
 	void PUSH(const Instruction& instr);
 	void POP(const Instruction& instr);
 	void OR(const Instruction& instr);
+	void XOR(const Instruction& instr);
 	void AND(const Instruction& instr);
+	void CP(const Instruction& instr);
 };

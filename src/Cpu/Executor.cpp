@@ -376,10 +376,164 @@ void Executor::POP(const Instruction& instr)
 
 void Executor::OR(const Instruction& instr)
 {
+	// OR a, Imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t mask = mCpu.getImm8();
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA |= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 0);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	// OR a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t mask{};
+		if (instr.src == Operand::HLMem)
+		{
+			mask = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			mask = mCpu.getSmallRegister(instr.src);
+		}
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA |= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 0);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	throw std::runtime_error("Invalid OR Instruction");
+}
+
+void Executor::XOR(const Instruction& instr)
+{
+	// XOR a, Imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t mask = mCpu.getImm8();
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA ^= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 0);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	// XOR a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t mask{};
+		if (instr.src == Operand::HLMem)
+		{
+			mask = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			mask = mCpu.getSmallRegister(instr.src);
+		}
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA ^= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 0);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	throw std::runtime_error("Invalid XOR Instruction");
 }
 
 void Executor::AND(const Instruction& instr)
 {
+	// AND a, Imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t mask = mCpu.getImm8();
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA &= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 1);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	// AND a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t mask{};
+		if (instr.src == Operand::HLMem)
+		{
+			mask = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			mask = mCpu.getSmallRegister(instr.src);
+		}
+
+		auto& registerA = mCpu.getSmallRegister(SmallRegister::A);
+		registerA &= mask;
+		mCpu.setFlag(FlagCond::Z, registerA == 0);
+		mCpu.setFlag(FlagCond::N, 0);
+		mCpu.setFlag(FlagCond::H, 1);
+		mCpu.setFlag(FlagCond::C, 0);
+		return;
+	}
+
+	throw std::runtime_error("Invalid AND Instruction");
+}
+
+void Executor::CP(const Instruction& instr)
+{
+	// CP a, Imm8
+	if (instr.dst == Operand::A && instr.src == Operand::Imm8)
+	{
+		uint8_t val = mCpu.getImm8();
+
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		mCpu.setFlag(FlagCond::Z, a == val);
+		mCpu.setFlag(FlagCond::N, 1);
+		mCpu.setFlag(FlagCond::H, (val & 0x0F) > (a & 0x0F));
+		mCpu.setFlag(FlagCond::C, val > a);
+		return;
+	}
+
+	// CP a, r8
+	if (instr.dst == Operand::A && operandIsR8(instr.src))
+	{
+		uint8_t val{};
+		if (instr.src == Operand::HLMem)
+		{
+			val = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+		}
+		else
+		{
+			val = mCpu.getSmallRegister(instr.src);
+		}
+
+		uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+		mCpu.setFlag(FlagCond::Z, a == val);
+		mCpu.setFlag(FlagCond::N, 1);
+		mCpu.setFlag(FlagCond::H, (val & 0x0F) > (a & 0x0F));
+		mCpu.setFlag(FlagCond::C, val > a);
+		return;
+	}
+
+	throw std::runtime_error("Invalid AND Instruction");
 }
 
 void Executor::execute(const Instruction& instr)
@@ -400,7 +554,9 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::PUSH: PUSH(instr); return;
 	case InstructionType::POP: POP(instr); return;
 	case InstructionType::OR: OR(instr); return;
+	case InstructionType::XOR: XOR(instr); return;
 	case InstructionType::AND: AND(instr); return;
+	case InstructionType::CP: CP(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

@@ -201,7 +201,7 @@ void Cpu::tick()
 {
 	auto savedPC = PC;
 	Instruction instr = decode(getNextByte());
-	std::print("0x{:x} -> {}\n", savedPC, instr);
+	//std::print("0x{:x} -> {}\n", savedPC, instr);
 
 	execute(instr);
 
