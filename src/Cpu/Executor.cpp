@@ -1110,6 +1110,56 @@ void Executor::SRA(const Instruction& instr)
 	}
 }
 
+void Executor::RES(const Instruction& instr)
+{
+	uint8_t value{};
+	if (instr.src == Operand::HLMem)
+	{
+		value = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		value = mCpu.getSmallRegister(instr.src);
+	}
+
+	uint8_t bit = Idx3ToBit(instr.dst);
+	uint8_t res = value & ~(0b1 << bit);
+
+	if (instr.src == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.src) = res;
+	}
+}
+
+void Executor::SET(const Instruction& instr)
+{
+	uint8_t value{};
+	if (instr.src == Operand::HLMem)
+	{
+		value = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		value = mCpu.getSmallRegister(instr.src);
+	}
+
+	uint8_t bit = Idx3ToBit(instr.dst);
+	uint8_t res = value | (0b1 << bit);
+
+	if (instr.src == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.src) = res;
+	}
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -1155,6 +1205,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::RRC: RRC(instr); return;
 	case InstructionType::RL: RL(instr); return;
 	case InstructionType::SRA: SRA(instr); return;
+	case InstructionType::RES: RES(instr); return;
+	case InstructionType::SET: SET(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

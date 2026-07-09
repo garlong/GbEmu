@@ -51,4 +51,6 @@ private:
 	void RRC(const Instruction& instr);
 	void RL(const Instruction& instr);
 	void SRA(const Instruction& instr);
+	void RES(const Instruction& instr);
+	void SET(const Instruction& instr);
 };

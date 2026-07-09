@@ -5,6 +5,6 @@
 int main()
 {
 	Console console{};
-	console.loadRom("./res/09-op r,r.gb");
+	console.loadRom("./res/10-bit ops.gb");
 	console.run();
 }
