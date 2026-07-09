@@ -5,6 +5,6 @@
 int main()
 {
 	Console console{};
-	console.loadRom("./res/07-jr,jp,call,ret,rst.gb");
+	console.loadRom("./res/09-op r,r.gb");
 	console.run();
 }

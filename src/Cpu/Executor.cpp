@@ -890,9 +890,11 @@ void Executor::DAA(const Instruction& instr)
 
 void Executor::CPL(const Instruction& instr)
 {
-	// todo: implement
+	uint8_t inverted = ~mCpu.getSmallRegister(SmallRegister::A);
 	mCpu.setFlag(FlagCond::N, 1);
 	mCpu.setFlag(FlagCond::H, 1);
+
+	mCpu.getSmallRegister(SmallRegister::A) = inverted;
 }
 
 void Executor::BIT(const Instruction& instr)
@@ -941,6 +943,173 @@ void Executor::RST(const Instruction& instr)
 	mCpu.getBigRegister(BigRegister::PC) = targetAddress;
 }
 
+void Executor::SCF(const Instruction& instr)
+{
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, 1);
+}
+
+void Executor::CCF(const Instruction& instr)
+{
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, !mCpu.checkCond(FlagCond::C));
+}
+
+void Executor::RLA(const Instruction& instr)
+{
+	uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+	uint8_t newBit0 = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+	
+	uint8_t res = a << 1;
+	res |= newBit0;
+	mCpu.getSmallRegister(SmallRegister::A) = res;
+
+	mCpu.setFlag(FlagCond::Z, 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, (a >> 7) & 0b1);
+}
+
+void Executor::RRCA(const Instruction& instr)
+{
+	uint8_t a = mCpu.getSmallRegister(SmallRegister::A);
+	uint8_t bit0 = a & 0b1;
+	uint8_t newBit0 = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+
+	mCpu.getSmallRegister(SmallRegister::A) = (a >> 1) | (bit0 << 7);
+
+	mCpu.setFlag(FlagCond::Z, 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, bit0);
+}
+
+void Executor::RLC(const Instruction& instr)
+{
+	uint8_t val{};
+	if (instr.dst == Operand::HLMem)
+	{
+		val = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		val = mCpu.getSmallRegister(instr.dst);
+	}
+
+	uint8_t bit7 = (val >> 7) & 0b1;
+	uint8_t res = val << 1;
+	res |= bit7;
+
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, bit7);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+}
+
+void Executor::RRC(const Instruction& instr)
+{
+	uint8_t val{};
+	if (instr.dst == Operand::HLMem)
+	{
+		val = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		val = mCpu.getSmallRegister(instr.dst);
+	}
+
+	uint8_t bit0 = val & 0b1;
+	uint8_t res = val >> 1;
+	res |= (bit0 << 7);
+
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, bit0);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+}
+
+void Executor::RL(const Instruction& instr)
+{
+	uint8_t val{};
+	if (instr.dst == Operand::HLMem)
+	{
+		val = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		val = mCpu.getSmallRegister(instr.dst);
+	}
+	uint8_t newBit0 = mCpu.checkCond(FlagCond::C) ? 1 : 0;
+
+	uint8_t res = val << 1;
+	res |= newBit0;
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, (val >> 7) & 0b1);
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+}
+
+void Executor::SRA(const Instruction& instr)
+{
+	uint8_t val{};
+	if (instr.dst == Operand::HLMem)
+	{
+		val = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		val = mCpu.getSmallRegister(instr.dst);
+	}
+
+	uint8_t bit7 = (val >> 7) & 0b1;
+	uint8_t res = val >> 1;
+	res |= (bit7 << 7);
+
+	mCpu.setFlag(FlagCond::Z, res == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 0);
+	mCpu.setFlag(FlagCond::C, val & 0b1);
+
+
+	if (instr.dst == Operand::HLMem)
+	{
+		mCpu.mBus.write(mCpu.getBigRegister(BigRegister::HL), res);
+	}
+	else
+	{
+		mCpu.getSmallRegister(instr.dst) = res;
+	}
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -978,6 +1147,14 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::BIT: BIT(instr); return;
 	case InstructionType::RETI: RETI(instr); return;
 	case InstructionType::RST: RST(instr); return;
+	case InstructionType::SCF: SCF(instr); return;
+	case InstructionType::CCF: CCF(instr); return;
+	case InstructionType::RLA: RLA(instr); return;
+	case InstructionType::RRCA: RRCA(instr); return;
+	case InstructionType::RLC: RLC(instr); return;
+	case InstructionType::RRC: RRC(instr); return;
+	case InstructionType::RL: RL(instr); return;
+	case InstructionType::SRA: SRA(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

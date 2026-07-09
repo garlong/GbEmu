@@ -43,4 +43,12 @@ private:
 	void BIT(const Instruction& instr);
 	void RETI(const Instruction& instr);
 	void RST(const Instruction& instr);
+	void SCF(const Instruction& instr);
+	void CCF(const Instruction& instr);
+	void RLA(const Instruction& instr);
+	void RRCA(const Instruction& instr);
+	void RLC(const Instruction& instr);
+	void RRC(const Instruction& instr);
+	void RL(const Instruction& instr);
+	void SRA(const Instruction& instr);
 };
