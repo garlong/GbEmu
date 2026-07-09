@@ -854,7 +854,7 @@ void Executor::SBC(const Instruction& instr)
 	uint16_t result = a - subend - carry;
 	mCpu.setFlag(FlagCond::Z, (result & 0xFF) == 0);
 	mCpu.setFlag(FlagCond::N, 1);
-	mCpu.setFlag(FlagCond::H, ((a & 0x0F) - (subend & 0x0F) - carry) < 0x0F);
+	mCpu.setFlag(FlagCond::H, ((a & 0x0F) - (subend & 0x0F) - carry) < 0);
 	mCpu.setFlag(FlagCond::C, (subend + carry) > a);
 	mCpu.getSmallRegister(SmallRegister::A) = static_cast<uint8_t>(result);
 }
