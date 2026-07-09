@@ -913,6 +913,34 @@ void Executor::BIT(const Instruction& instr)
 	mCpu.setFlag(FlagCond::H, 1);
 }
 
+void Executor::RETI(const Instruction& instr)
+{
+	Instruction dummy = instr;
+	dummy.src = Operand::None;
+	EI(instr);
+	RET(dummy);
+}
+
+void Executor::RST(const Instruction& instr)
+{
+	mCpu.saveReturnAdddress();
+	uint8_t targetAddress{};
+	switch (instr.dst)
+	{
+	case Operand::Idx0: targetAddress = 0x00; break;
+	case Operand::Idx1: targetAddress = 0x08; break;
+	case Operand::Idx2: targetAddress = 0x10; break;
+	case Operand::Idx3: targetAddress = 0x18; break;
+	case Operand::Idx4: targetAddress = 0x20; break;
+	case Operand::Idx5: targetAddress = 0x28; break;
+	case Operand::Idx6: targetAddress = 0x30; break;
+	case Operand::Idx7: targetAddress = 0x38; break;
+	default: throw std::runtime_error("Wrong instr.dst inputted into Executor::RST");
+	};
+
+	mCpu.getBigRegister(BigRegister::PC) = targetAddress;
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -948,6 +976,8 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::DAA: DAA(instr); return;
 	case InstructionType::CPL: CPL(instr); return;
 	case InstructionType::BIT: BIT(instr); return;
+	case InstructionType::RETI: RETI(instr); return;
+	case InstructionType::RST: RST(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

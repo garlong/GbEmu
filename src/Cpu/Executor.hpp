@@ -41,4 +41,6 @@ private:
 	void DAA(const Instruction& instr);
 	void CPL(const Instruction& instr);
 	void BIT(const Instruction& instr);
+	void RETI(const Instruction& instr);
+	void RST(const Instruction& instr);
 };
