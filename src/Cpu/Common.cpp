@@ -130,3 +130,20 @@ Operand byteToIdx3(const uint8_t byte)
     case 0b111: return Operand::Idx7;
     }
 }
+
+uint8_t Idx3ToBit(const Operand Idx)
+{
+    switch (Idx)
+    {
+    case Operand::Idx0: return 0b000;
+    case Operand::Idx1: return 0b001;
+    case Operand::Idx2: return 0b010;
+    case Operand::Idx3: return 0b011;
+    case Operand::Idx4: return 0b100;
+    case Operand::Idx5: return 0b101;
+    case Operand::Idx6: return 0b110;
+    case Operand::Idx7: return 0b111;
+    }
+
+    throw std::runtime_error("Wrong Idx inputted into Idx3ToBit");
+}

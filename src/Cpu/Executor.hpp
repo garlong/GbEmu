@@ -40,4 +40,5 @@ private:
 	void SBC(const Instruction& instr);
 	void DAA(const Instruction& instr);
 	void CPL(const Instruction& instr);
+	void BIT(const Instruction& instr);
 };

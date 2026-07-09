@@ -175,9 +175,10 @@ void Executor::JP(const Instruction& instr)
 
 	default:
 		// Assume it is jp cond, imm16
+		uint16_t address = mCpu.getImm16();
 		if (mCpu.checkCond(instr.src))
 		{
-			mCpu.PC = mCpu.getImm16();
+			mCpu.PC = address;
 		}
 		return;
 	}
@@ -894,6 +895,24 @@ void Executor::CPL(const Instruction& instr)
 	mCpu.setFlag(FlagCond::H, 1);
 }
 
+void Executor::BIT(const Instruction& instr)
+{
+	uint8_t value{};
+	if (instr.src == Operand::HLMem)
+	{
+		value = mCpu.mBus.read(mCpu.getBigRegister(BigRegister::HL));
+	}
+	else
+	{
+		value = mCpu.getSmallRegister(instr.src);
+	}
+
+	uint8_t bit = Idx3ToBit(instr.dst);
+	mCpu.setFlag(FlagCond::Z, ((value >> bit) & 0b1) == 0);
+	mCpu.setFlag(FlagCond::N, 0);
+	mCpu.setFlag(FlagCond::H, 1);
+}
+
 void Executor::execute(const Instruction& instr)
 {
 	switch (instr.type)
@@ -928,6 +947,7 @@ void Executor::execute(const Instruction& instr)
 	case InstructionType::SBC: SBC(instr); return;
 	case InstructionType::DAA: DAA(instr); return;
 	case InstructionType::CPL: CPL(instr); return;
+	case InstructionType::BIT: BIT(instr); return;
 	default: throw std::runtime_error("Instruction Type not recognized"); return;
 	}
 }

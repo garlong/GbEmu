@@ -61,6 +61,8 @@ Operand byteToCond(const uint8_t byte);
 
 Operand byteToIdx3(const uint8_t byte);
 
+uint8_t Idx3ToBit(const Operand Idx);
+
 struct Instruction
 {
 	InstructionType type{};
@@ -149,18 +151,29 @@ struct std::formatter<Operand> : std::formatter<std::string_view> {
         case Operand::PC:      name = "PC"; break;
         case Operand::Imm8:    name = "Imm8"; break;
         case Operand::Imm16:   name = "Imm16"; break;
-        case Operand::Imm16Mem:   name = "Imm16Mem"; break;
+        case Operand::Imm16Mem:name = "Imm16Mem"; break;
         case Operand::B3:      name = "B3"; break;
         case Operand::TGT3:    name = "TGT3"; break;
         case Operand::NZ:      name = "NZ"; break;
         case Operand::Z:       name = "Z"; break;
         case Operand::NC:      name = "NC"; break;
-        case Operand::HLPlus:  name = "HL+"; break;
-        case Operand::HLMinus: name = "HL-"; break;
+        case Operand::BCStk:   name = "BCStk"; break;
+        case Operand::DEStk:   name = "DEStk"; break;
+        case Operand::HLStk:   name = "HLStk"; break;
+        case Operand::AFStk:   name = "AFStk"; break;
         case Operand::BCMem:   name = "BCMem"; break;
         case Operand::DEMem:   name = "DEMem"; break;
+        case Operand::HLPlus:  name = "HL+"; break;
+        case Operand::HLMinus: name = "HL-"; break;
         case Operand::HLMem:   name = "HLMem"; break;
-        case Operand::HLStk:   name = "HlStk"; break;
+        case Operand::Idx0:    name = "Idx0"; break;
+        case Operand::Idx1:    name = "Idx1"; break;
+        case Operand::Idx2:    name = "Idx2"; break;
+        case Operand::Idx3:    name = "Idx3"; break;
+        case Operand::Idx4:    name = "Idx4"; break;
+        case Operand::Idx5:    name = "Idx5"; break;
+        case Operand::Idx6:    name = "Idx6"; break;
+        case Operand::Idx7:    name = "Idx7"; break;
         default:               name = "Unknown"; break;
         }
         return std::formatter<std::string_view>::format(name, ctx);
