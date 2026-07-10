@@ -1,19 +1,28 @@
 #include "Console.hpp"
 #include <fstream>
 #include <stdexcept>
+#include <print>
 
 void Console::loadRom(const std::string dir)
 {
-	std::ifstream file{dir, std::ios::binary | std::ios::ate};
-	if (!file) { throw std::runtime_error("Failed to open file"); }
-	auto size = file.tellg();
-	file.seekg(0);
-
-	file.read(reinterpret_cast<char*>(mmu.mMemory.data()), size);
+	try 
+	{
+		cartridge.loadRom(dir);
+		cartridgeInserted = true;
+	}
+	catch (std::exception& e)
+	{
+		std::print("{}\n", e.what());
+	}
 }
 
 void Console::run()
 {
+	if (cartridgeInserted == false)
+	{
+		throw std::runtime_error("No cartridge has been inserted");
+	}
+
 	while (true)
 	{
 		cpu.tick();

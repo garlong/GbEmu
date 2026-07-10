@@ -15,7 +15,10 @@ public:
 	void run();
 private:
 	Mmu mmu{};
-	Bus bus{ mmu };
+	Cartridge cartridge{ mmu };
+	Bus bus{ mmu, cartridge };
 	Cpu cpu{ bus };
+
+	bool cartridgeInserted{ false };
 };
 
