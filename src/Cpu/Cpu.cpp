@@ -200,8 +200,45 @@ void Cpu::saveReturnAdddress()
 
 }
 
+void Cpu::handleInterrupts()
+{
+	if (!IME) { return;  }
+
+	uint8_t IF = mBus.read(0xFF0F);
+	uint8_t IE = mBus.read(0xFFFF);
+	uint8_t pending = IF & IE & 0x1F;
+	if (pending == 0) {
+		return;
+	}
+
+	// Interrupt category are in bits 4 - 0 and the lower bit has the highest priority
+	// Joypad | Serial | Timer | LCD | VBlank
+	for (int i{}; i < 5; i++)
+	{
+		if ((pending >> i) & 0b1)
+		{
+			IME = false;
+			turnOnIME = false;
+			mBus.write(0xFF0F, IF & ~(0b1 << i));
+			saveReturnAdddress();
+
+			// jump to interrupt vector
+			// VBlank: 0x40
+			// LCDStat: 0x48
+			// Timer: 0x50
+			// Serial: 0x58
+			// Joypad: 0x60
+			PC = 0x0040 + (i * 8);
+
+			return;
+		}
+	}
+}
+
 void Cpu::tick()
 {
+	handleInterrupts();
+
 	auto savedPC = PC;
 	Instruction instr = decode(getNextByte());
 	if (instr.type != InstructionType::NOP)

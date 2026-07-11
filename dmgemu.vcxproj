@@ -150,6 +150,7 @@
     <ClCompile Include="src\main.cpp" />
     <ClCompile Include="src\Memory\Bus.cpp" />
     <ClCompile Include="src\Memory\Cartridge.cpp" />
+    <ClCompile Include="src\Timer.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="src\Cpu\Executor.hpp" />
@@ -160,6 +161,7 @@
     <ClInclude Include="src\Cpu\Cpu.hpp" />
     <ClInclude Include="src\Memory\Cartridge.hpp" />
     <ClInclude Include="src\Memory\Mmu.hpp" />
+    <ClInclude Include="src\Timer.hpp" />
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

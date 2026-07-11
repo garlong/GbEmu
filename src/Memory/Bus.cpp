@@ -24,8 +24,6 @@ void Bus::write(std::uint16_t addr, std::uint8_t byte)
     } 
     else if (addr >= 0x2000 && addr <= 0x3FFF)
     {
-        //std::print("0x{:x} - ROM Bank Number\n", addr);
-        //std::print("Wrote Byte 0b{:b} \n", byte);
         mCartridge.setROMBank(byte);
     }
     else if (addr >= 0x4000 && addr <= 0x5FFF)
@@ -38,6 +36,10 @@ void Bus::write(std::uint16_t addr, std::uint8_t byte)
         std::print("0x{:x} - Banking Mode Select\n", addr);
         std::print("Wrote Byte 0b{:b} \n", byte);
 
+    }
+    else if (addr >= 0xFF04 && addr <= 0xFF07)
+    {
+        mTimer.write(addr, byte);
     }
 
     // Blaarg tests will output test result to serial port

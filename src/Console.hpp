@@ -3,6 +3,7 @@
 #include "Memory/Mmu.hpp"
 #include "Memory/Cartridge.hpp"
 #include "Memory/Bus.hpp"
+#include "Timer.hpp"
 
 class Console
 {
@@ -14,9 +15,10 @@ public:
 	void loadRom(const std::string dir);
 	void run();
 private:
+	Timer timer{};
 	Mmu mmu{};
 	Cartridge cartridge{ mmu };
-	Bus bus{ mmu, cartridge };
+	Bus bus{ mmu, cartridge, timer };
 	Cpu cpu{ bus };
 
 	bool cartridgeInserted{ false };

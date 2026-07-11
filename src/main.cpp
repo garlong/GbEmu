@@ -9,7 +9,7 @@ int main()
 	Console console{};
 	try
 	{
-		console.loadRom("./res/cpu_instrs.gb");
+		console.loadRom("./res/02-interrupts.gb");
 		console.run();
 	}
 	catch (std::exception& e)
