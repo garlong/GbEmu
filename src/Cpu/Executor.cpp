@@ -254,8 +254,7 @@ void Executor::DI(const Instruction& instr)
 
 void Executor::EI(const Instruction& instr)
 {
-	// todo: add a one-instruction delay to this instruction
-	mCpu.IME = true;
+	mCpu.turnOnIME = true;
 	return;
 }
 

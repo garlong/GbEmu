@@ -209,6 +209,10 @@ void Cpu::tick()
 		//std::print("0x{:x} -> {}\n", savedPC, instr);
 	}
 
+	if (turnOnIME)
+	{
+		turnOnIME = false;
+		IME = true;
+	}
 	execute(instr);
-
 }
