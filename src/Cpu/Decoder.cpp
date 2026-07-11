@@ -168,12 +168,13 @@ Instruction Decoder::decodeBlock0_011(const uint8_t byte)
 Instruction Decoder::decodeBlock0_100(const uint8_t byte)
 {
 	// inc r8
+	Operand dstOp = byteToR8(getBits(byte, 3, 0b111));
 	return Instruction
 	{
 		.type = InstructionType::INC,
 		.src = Operand::None,
-		.dst = byteToR8(getBits(byte, 3, 0b111)),
-		.cycles = 1,
+		.dst = dstOp,
+		.cycles = static_cast<size_t>((dstOp == Operand::HLMem) ? 3 : 1),
 		.bytes = 1,
 	};
 }
@@ -181,12 +182,13 @@ Instruction Decoder::decodeBlock0_100(const uint8_t byte)
 Instruction Decoder::decodeBlock0_101(const uint8_t byte)
 {
 	// dec r8
+	Operand dstOp = byteToR8(getBits(byte, 3, 0b111));
 	return Instruction
 	{
 		.type = InstructionType::DEC,
 		.src = Operand::None,
-		.dst = byteToR8(getBits(byte, 3, 0b111)),
-		.cycles = 1,
+		.dst = dstOp,
+		.cycles = static_cast<size_t>((dstOp == Operand::HLMem) ? 3 : 1),
 		.bytes = 1,
 	};
 }
@@ -194,12 +196,13 @@ Instruction Decoder::decodeBlock0_101(const uint8_t byte)
 Instruction Decoder::decodeBlock0_110(const uint8_t byte)
 {
 	// ld r8, imm8
+	Operand dstOp = byteToR8(getBits(byte, 3, 0b111));
 	return Instruction
 	{
 		.type = InstructionType::LD,
 		.src = Operand::Imm8,
-		.dst = byteToR8(getBits(byte, 3, 0b111)),
-		.cycles = 2,
+		.dst = dstOp,
+		.cycles = static_cast<size_t>((dstOp == Operand::HLMem) ? 3 : 2),
 		.bytes = 2,
 	};
 }
@@ -263,9 +266,9 @@ Instruction Decoder::decodeBlock1(const uint8_t byte)
 
 	Operand srcOp = byteToR8(bit210);
 	Operand dstOp = byteToR8(bit543);
+
 	// ld r8, r8
 	size_t mCycles = (srcOp == Operand::HLMem || dstOp == Operand::HLMem) ? 2 : 1;
-
 	return Instruction
 	{
 		.type = InstructionType::LD,
@@ -280,24 +283,28 @@ Instruction Decoder::decodeBlock2(const uint8_t byte)
 {
 	uint8_t bit543 = getBits(byte, 3, 0b111);
 	uint8_t bit321 = getBits(byte, 0, 0b111);
+
+	Operand srcOp = byteToR8(bit321);
+	size_t cycles = (srcOp == Operand::HLMem) ? 2 : 1;
+
 	switch (bit543)
 	{
 	case 0b000:
-		return Instruction{ .type = InstructionType::ADD, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::ADD, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b001:
-		return Instruction{ .type = InstructionType::ADC, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::ADC, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b010:
-		return Instruction{ .type = InstructionType::SUB, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::SUB, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b011:
-		return Instruction{ .type = InstructionType::SBC, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::SBC, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b100:
-		return Instruction{ .type = InstructionType::AND, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::AND, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b101:
-		return Instruction{ .type = InstructionType::XOR, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::XOR, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b110:
-		return Instruction{ .type = InstructionType::OR, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::OR, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	case 0b111:
-		return Instruction{ .type = InstructionType::CP, .src = byteToR8(bit321), .dst = Operand::A, .cycles = 1, .bytes = 1, };
+		return Instruction{ .type = InstructionType::CP, .src = srcOp, .dst = Operand::A, .cycles = cycles, .bytes = 1, };
 	}
 }
 

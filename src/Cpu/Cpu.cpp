@@ -248,18 +248,26 @@ void Cpu::tick()
 
 	handleInterrupts();
 
-	auto savedPC = PC;
-	Instruction instr = decode(getNextByte());
-	if (instr.type != InstructionType::NOP)
+	int cycles = 0;
+	if (isHalted) 
 	{
-		//std::print("0x{:x} -> {}\n", savedPC, instr);
+		cycles = 4;
 	}
+	else
+	{
+		auto savedPC = PC;
+		Instruction instr = decode(getNextByte());
+		if (instr.type != InstructionType::NOP)
+		{
+			//std::print("0x{:x} -> {}\n", savedPC, instr);
+		}
 
-	if (turnOnIME)
-	{
-		turnOnIME = false;
-		IME = true;
+		if (turnOnIME)
+		{
+			turnOnIME = false;
+			IME = true;
+		}
+		cycles = execute(instr);
 	}
-	int cycles = execute(instr);
 	mBus.mTimer.tick(cycles, mBus.getIFRegister());
 }
