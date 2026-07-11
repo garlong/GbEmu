@@ -4,13 +4,19 @@
 
 std::uint8_t Bus::read(std::uint16_t addr)
 {
-	// for now just read it from the ram
+    // Trying to read from ROM Bank 0 - NN
+    if (addr <= 0x7FFF)
+    {
+        return mCartridge.read(addr);
+    }
+
 	return mMmu.mMemory.at(addr);
 }
 
 void Bus::write(std::uint16_t addr, std::uint8_t byte)
 {
     mMmu.mMemory.at(addr) = byte;
+
     if (addr <= 0x1FFF)
     {
         std::print("0x{:x} - RAM Enable\n", addr);
@@ -18,15 +24,14 @@ void Bus::write(std::uint16_t addr, std::uint8_t byte)
     } 
     else if (addr >= 0x2000 && addr <= 0x3FFF)
     {
-        std::print("0x{:x} - ROM Bank Number\n", addr);
-        std::print("Wrote Byte 0b{:b} \n", byte);
-
+        //std::print("0x{:x} - ROM Bank Number\n", addr);
+        //std::print("Wrote Byte 0b{:b} \n", byte);
+        mCartridge.setROMBank(byte);
     }
     else if (addr >= 0x4000 && addr <= 0x5FFF)
     {
         std::print("0x{:x} - RAM Bank Number - or - Upper Bits of ROM Bank Number\n", addr);
         std::print("Wrote Byte 0b{:b} \n", byte);
-
     }
     else if (addr >= 0x6000 && addr <= 0x7FFF)
     {

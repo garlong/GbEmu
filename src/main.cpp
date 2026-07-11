@@ -9,7 +9,7 @@ int main()
 	Console console{};
 	try
 	{
-		console.loadRom("./res/03-op sp,hl.gb");
+		console.loadRom("./res/cpu_instrs.gb");
 		console.run();
 	}
 	catch (std::exception& e)
