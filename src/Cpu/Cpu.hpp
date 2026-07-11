@@ -20,7 +20,8 @@ private:
 	uint16_t SP{ 0xFFFE };
 	uint16_t PC{ 0x0100 };
 	bool IME{ false };
-	bool turnOnIME{false};
+	bool turnOnIME{ false };
+	bool isHalted{ false };
 
 	uint8_t& getSmallRegister(std::variant<SmallRegister, Operand> reg);
 	uint16_t& getBigRegister(std::variant<BigRegister, Operand> reg);

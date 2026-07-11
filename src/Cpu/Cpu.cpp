@@ -237,6 +237,15 @@ void Cpu::handleInterrupts()
 
 void Cpu::tick()
 {
+	if (isHalted)
+	{
+		uint8_t pending = mBus.read(0xFF0F) & mBus.read(0xFFFF) & 0x1F;
+		if (pending > 0)
+		{
+			isHalted = false;
+		}
+	}
+
 	handleInterrupts();
 
 	auto savedPC = PC;

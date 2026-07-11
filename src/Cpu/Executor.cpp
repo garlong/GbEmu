@@ -1165,6 +1165,7 @@ void Executor::SET(const Instruction& instr)
 
 void Executor::HALT(const Instruction& instr)
 {
+	mCpu.isHalted = true;
 }
 
 int Executor::execute(const Instruction& instr)
