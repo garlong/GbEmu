@@ -2,6 +2,8 @@
 #include <print>
 #include <stdexcept>
 
+uint8_t& Bus::getIFRegister() { return mMmu.mMemory.at(0xFF0F); }
+
 std::uint8_t Bus::read(std::uint16_t addr)
 {
     // Trying to read from ROM Bank 0 - NN

@@ -12,9 +12,9 @@ Instruction Cpu::decode(const uint8_t byte)
 	return mDecoder.decode(byte);
 }
 
-void Cpu::execute(const Instruction& instr)
+int Cpu::execute(const Instruction& instr)
 {
-	mExecutor.execute(instr);
+	return mExecutor.execute(instr);
 }
 
 uint8_t Cpu::getImm8()
@@ -251,5 +251,6 @@ void Cpu::tick()
 		turnOnIME = false;
 		IME = true;
 	}
-	execute(instr);
+	int cycles = execute(instr);
+	mBus.mTimer.tick(cycles, mBus.getIFRegister());
 }

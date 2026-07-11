@@ -9,8 +9,9 @@ public:
 	Bus(Mmu& mmu, Cartridge& cartridge, Timer& timer) : mMmu{ mmu }, mCartridge{ cartridge }, mTimer{ timer } {}
 	std::uint8_t read(std::uint16_t addr);
 	void write(std::uint16_t addr, std::uint8_t byte);
-private:
 	Timer& mTimer;
+	uint8_t& getIFRegister();
+private:
 	Mmu& mMmu;
 	Cartridge& mCartridge;
 };

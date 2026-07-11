@@ -34,7 +34,7 @@ private:
 	
 	uint8_t getNextByte();
 	Instruction decode(const uint8_t byte);
-	void execute(const Instruction& instr);
+	int execute(const Instruction& instr);
 	void handleInterrupts();
 
 	uint8_t getImm8();

@@ -133,7 +133,7 @@ void Executor::LD(const Instruction& instr)
 	throw std::runtime_error("Invalid LD Instruction");
 }
 
-void Executor::CALL(const Instruction& instr)
+int Executor::CALL(const Instruction& instr)
 {
 	// CALL n16
 	if (instr.dst == Operand::Imm16 && instr.src == Operand::None)
@@ -142,7 +142,7 @@ void Executor::CALL(const Instruction& instr)
 		uint16_t address = mCpu.getImm16();
 		mCpu.saveReturnAdddress();
 		mCpu.getBigRegister(BigRegister::PC) = address;
-		return;
+		return 6;
 	}
 	else
 	{
@@ -152,14 +152,15 @@ void Executor::CALL(const Instruction& instr)
 		{
 			mCpu.saveReturnAdddress();
 			mCpu.getBigRegister(BigRegister::PC) = address;
+			return 6;
 		}
-		return;
+		return 3;
 	}
 
 	throw std::runtime_error("Invalid CALL Instruction");
 }
 
-void Executor::JP(const Instruction& instr)
+int Executor::JP(const Instruction& instr)
 {
 	//std::print("{}\n", instr);
 
@@ -167,11 +168,11 @@ void Executor::JP(const Instruction& instr)
 	{
 	case Operand::Imm16:
 		mCpu.PC = mCpu.getImm16();
-		return;
+		return 4;
 
 	case Operand::HL:
 		mCpu.PC = mCpu.HL;
-		return;
+		return 1;
 
 	default:
 		// Assume it is jp cond, imm16
@@ -179,14 +180,15 @@ void Executor::JP(const Instruction& instr)
 		if (mCpu.checkCond(instr.src))
 		{
 			mCpu.PC = address;
+			return 4;
 		}
-		return;
+		return 3;
 	}
 
 	throw std::runtime_error("Invalid JP Instruction");
 }
 
-void Executor::JR(const Instruction& instr)
+int Executor::JR(const Instruction& instr)
 {
 	int8_t address = static_cast<int8_t>(mCpu.getImm8());
 
@@ -194,7 +196,7 @@ void Executor::JR(const Instruction& instr)
 	if (instr.dst == Operand::Imm8 && instr.src == Operand::None)
 	{
 		mCpu.getBigRegister(BigRegister::PC) += address;
-		return;
+		return 3;
 	}
 	else
 	{
@@ -202,8 +204,9 @@ void Executor::JR(const Instruction& instr)
 		if (mCpu.checkCond(instr.src))
 		{
 			mCpu.getBigRegister(BigRegister::PC) += address;
+			return 3;
 		}
-		return;
+		return 2;
 	}
 
 	throw std::runtime_error("Invalid JR Instruction");
@@ -344,13 +347,13 @@ void Executor::DEC(const Instruction& instr)
 	throw std::runtime_error("Invalid DEC Instruction");
 }
 
-void Executor::RET(const Instruction& instr)
+int Executor::RET(const Instruction& instr)
 {
 	if (instr.src != Operand::None)
 	{
 		if (!mCpu.checkCond(instr.src))
 		{
-			return;
+			return 2;
 		}
 	}
 	uint8_t low = mCpu.mBus.read(mCpu.SP++);
@@ -358,7 +361,7 @@ void Executor::RET(const Instruction& instr)
 
 	uint16_t returnAddress = (high << 8) | low;
 	mCpu.PC = returnAddress;
-	return;
+	return (instr.src == Operand::None) ? 4 : 5;
 }
 
 void Executor::PUSH(const Instruction& instr)
@@ -914,12 +917,13 @@ void Executor::BIT(const Instruction& instr)
 	mCpu.setFlag(FlagCond::H, 1);
 }
 
-void Executor::RETI(const Instruction& instr)
+int Executor::RETI(const Instruction& instr)
 {
 	Instruction dummy = instr;
 	dummy.src = Operand::None;
 	EI(instr);
 	RET(dummy);
+	return 4;
 }
 
 void Executor::RST(const Instruction& instr)
@@ -1159,53 +1163,60 @@ void Executor::SET(const Instruction& instr)
 	}
 }
 
-void Executor::execute(const Instruction& instr)
+void Executor::HALT(const Instruction& instr)
 {
+}
+
+int Executor::execute(const Instruction& instr)
+{
+	int mCycles = instr.cycles;
 	switch (instr.type)
 	{
-	case InstructionType::NOP: return;
-	case InstructionType::LD: LD(instr); return;
-	case InstructionType::LDH: LDH(instr); return;
-	case InstructionType::CALL: CALL(instr); return;
-	case InstructionType::JP: JP(instr); return;
-	case InstructionType::JR: JR(instr); return;
-	case InstructionType::EI: EI(instr); return;
-	case InstructionType::DI: DI(instr); return;
-	case InstructionType::INC: INC(instr); return;
-	case InstructionType::DEC: DEC(instr); return;
-	case InstructionType::RET: RET(instr); return;
-	case InstructionType::PUSH: PUSH(instr); return;
-	case InstructionType::POP: POP(instr); return;
-	case InstructionType::OR: OR(instr); return;
-	case InstructionType::XOR: XOR(instr); return;
-	case InstructionType::AND: AND(instr); return;
-	case InstructionType::CP: CP(instr); return;
-	case InstructionType::ADD: ADD(instr); return;
-	case InstructionType::ADC: ADC(instr); return;
-	case InstructionType::SUB: SUB(instr); return;
-	case InstructionType::SRL: SRL(instr); return;
-	case InstructionType::SLA: SLA(instr); return;
-	case InstructionType::RR: RR(instr); return;
-	case InstructionType::RRA: RRA(instr); return;
-	case InstructionType::SWAP: SWAP(instr); return;
-	case InstructionType::RLCA: RLCA(instr); return;
-	case InstructionType::STOP: STOP(instr); return;
-	case InstructionType::SBC: SBC(instr); return;
-	case InstructionType::DAA: DAA(instr); return;
-	case InstructionType::CPL: CPL(instr); return;
-	case InstructionType::BIT: BIT(instr); return;
-	case InstructionType::RETI: RETI(instr); return;
-	case InstructionType::RST: RST(instr); return;
-	case InstructionType::SCF: SCF(instr); return;
-	case InstructionType::CCF: CCF(instr); return;
-	case InstructionType::RLA: RLA(instr); return;
-	case InstructionType::RRCA: RRCA(instr); return;
-	case InstructionType::RLC: RLC(instr); return;
-	case InstructionType::RRC: RRC(instr); return;
-	case InstructionType::RL: RL(instr); return;
-	case InstructionType::SRA: SRA(instr); return;
-	case InstructionType::RES: RES(instr); return;
-	case InstructionType::SET: SET(instr); return;
-	default: throw std::runtime_error("Instruction Type not recognized"); return;
+	case InstructionType::NOP: break;
+	case InstructionType::LD: LD(instr); break;
+	case InstructionType::LDH: LDH(instr); break;
+	case InstructionType::CALL: mCycles = CALL(instr); break;
+	case InstructionType::JP: mCycles = JP(instr); break;
+	case InstructionType::JR: mCycles = JR(instr); break;
+	case InstructionType::EI: EI(instr); break;
+	case InstructionType::DI: DI(instr); break;
+	case InstructionType::INC: INC(instr); break;
+	case InstructionType::DEC: DEC(instr); break;
+	case InstructionType::RET: mCycles = RET(instr); break;
+	case InstructionType::PUSH: PUSH(instr); break;
+	case InstructionType::POP: POP(instr); break;
+	case InstructionType::OR: OR(instr); break;
+	case InstructionType::XOR: XOR(instr); break;
+	case InstructionType::AND: AND(instr); break;
+	case InstructionType::CP: CP(instr); break;
+	case InstructionType::ADD: ADD(instr); break;
+	case InstructionType::ADC: ADC(instr); break;
+	case InstructionType::SUB: SUB(instr); break;
+	case InstructionType::SRL: SRL(instr); break;
+	case InstructionType::SLA: SLA(instr); break;
+	case InstructionType::RR: RR(instr); break;
+	case InstructionType::RRA: RRA(instr); break;
+	case InstructionType::SWAP: SWAP(instr); break;
+	case InstructionType::RLCA: RLCA(instr); break;
+	case InstructionType::STOP: STOP(instr); break;
+	case InstructionType::SBC: SBC(instr); break;
+	case InstructionType::DAA: DAA(instr); break;
+	case InstructionType::CPL: CPL(instr); break;
+	case InstructionType::BIT: BIT(instr); break;
+	case InstructionType::RETI: mCycles = RETI(instr); break;
+	case InstructionType::RST: RST(instr); break;
+	case InstructionType::SCF: SCF(instr); break;
+	case InstructionType::CCF: CCF(instr); break;
+	case InstructionType::RLA: RLA(instr); break;
+	case InstructionType::RRCA: RRCA(instr); break;
+	case InstructionType::RLC: RLC(instr); break;
+	case InstructionType::RRC: RRC(instr); break;
+	case InstructionType::RL: RL(instr); break;
+	case InstructionType::SRA: SRA(instr); break;
+	case InstructionType::RES: RES(instr); break;
+	case InstructionType::SET: SET(instr); break;
+	case InstructionType::HALT: HALT(instr); break;
+	default: throw std::runtime_error("Instruction Type not recognized"); break;
 	}
+	return mCycles * 4;
 }

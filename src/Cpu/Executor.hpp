@@ -7,20 +7,20 @@ class Executor
 {
 public:
 	Executor(Cpu& cpu) : mCpu{ cpu } {};
-	void execute(const Instruction& instr);
+	int execute(const Instruction& instr);
 private:
 	Cpu& mCpu;
 
 	void LD(const Instruction& instr);
-	void CALL(const Instruction& instr);
-	void JP(const Instruction& instr);
-	void JR(const Instruction& instr);
+	int CALL(const Instruction& instr);
+	int JP(const Instruction& instr);
+	int JR(const Instruction& instr);
 	void LDH(const Instruction& instr);
 	void DI(const Instruction& instr);
 	void EI(const Instruction& instr);
 	void INC(const Instruction& instr);
 	void DEC(const Instruction& instr);
-	void RET(const Instruction& instr);
+	int RET(const Instruction& instr);
 	void PUSH(const Instruction& instr);
 	void POP(const Instruction& instr);
 	void OR(const Instruction& instr);
@@ -41,7 +41,7 @@ private:
 	void DAA(const Instruction& instr);
 	void CPL(const Instruction& instr);
 	void BIT(const Instruction& instr);
-	void RETI(const Instruction& instr);
+	int RETI(const Instruction& instr);
 	void RST(const Instruction& instr);
 	void SCF(const Instruction& instr);
 	void CCF(const Instruction& instr);
@@ -53,4 +53,5 @@ private:
 	void SRA(const Instruction& instr);
 	void RES(const Instruction& instr);
 	void SET(const Instruction& instr);
+	void HALT(const Instruction& instr);
 };
